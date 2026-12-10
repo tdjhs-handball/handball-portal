@@ -493,7 +493,14 @@
         import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // ▼ ご自身のFirebaseプロジェクトを使用する場合は、null を消して設定を貼り付けてください
-        const YOUR_FIREBASE_CONFIG = null;
+        const YOUR_FIREBASE_CONFIG = {
+  apiKey: "AIzaSyB-ToEwvh6jUXRsF5spfws6m_AvRZjVDqk",
+  authDomain: "todahandball.firebaseapp.com",
+  projectId: "todahandball",
+  storageBucket: "todahandball.firebasestorage.app",
+  messagingSenderId: "753130027654",
+  appId: "1:753130027654:web:98b126b2360c0c1742ef07",
+  measurementId: "G-KLKRRC6G2T"
 
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
         let firebaseConfig = YOUR_FIREBASE_CONFIG;
