@@ -54,7 +54,7 @@
         .animate-fade-in {
             animation: fadeIn 0.25s ease-out forwards;
         }
-        /* カレンダーピッカーを全体に広げてタップ判定を確実にする魔法のCSS */
+        /* カレンダーピッカーを全体に広げてタップ判定を確実にするCSS */
         .full-clickable-date::-webkit-calendar-picker-indicator {
             position: absolute;
             top: 0;
@@ -66,7 +66,7 @@
         }
     </style>
 </head>
-<body class="bg-gray-50 text-gray-800 min-h-screen pb-24">
+<body class="bg-gray-50 text-gray-800 min-h-screen pb-24 transition-colors duration-200">
 
     <!-- トースト通知 (alert()の代替) -->
     <div id="toast-container" class="fixed top-20 left-1/2 transform -translate-x-1/2 z-50 pointer-events-none transition-all duration-300 opacity-0 -translate-y-2 w-11/12 max-w-sm">
@@ -92,27 +92,27 @@
             </div>
             
             <!-- 通知ベルアイコン（未読バッジ付き） -->
-            <button onclick="openScoreView()" class="relative text-gray-300 hover:text-orange-500 transition-colors p-2 rounded-full active:scale-95" aria-label="お知らせを見る">
+            <button type="button" onclick="openScoreView()" class="relative text-gray-300 hover:text-orange-500 transition-colors p-2 rounded-full active:scale-95" aria-label="お知らせを見る">
                 <i data-lucide="bell" class="w-5 h-5"></i>
                 <span id="unread-badge" class="hidden absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-red-500 border-2 border-navy-900 shadow-sm"></span>
             </button>
 
             <!-- 設定アイコン -->
-            <button onclick="switchTab('settings')" class="text-gray-300 hover:text-orange-500 transition-colors p-2 rounded-full active:scale-95" aria-label="設定を開く">
+            <button type="button" onclick="switchTab('settings')" class="text-gray-300 hover:text-orange-500 transition-colors p-2 rounded-full active:scale-95" aria-label="設定を開く">
                 <i data-lucide="sliders-horizontal" class="w-5 h-5"></i>
             </button>
         </div>
     </header>
 
-    <!-- 新着通知バー（他の人がスコアを入れたらスッと降りてきます） -->
-    <div id="notification-bar" class="hidden -translate-y-full opacity-0 fixed top-[72px] left-0 right-0 z-30 bg-orange-50 border-b border-orange-200 px-4 py-2.5 shadow-md transition-all duration-300 max-w-2xl mx-auto cursor-pointer" onclick="openScoreView()">
+    <!-- 新着通知バー（新しいスコアが登録されたらスッと降りてきます） -->
+    <div id="notification-bar" class="hidden -translate-y-full opacity-0 fixed top-[72px] left-0 right-0 z-30 bg-orange-50 border-b border-orange-200 px-4 py-2.5 shadow-md transition-all duration-300 max-w-2xl mx-auto cursor-pointer flex items-center justify-between" onclick="openScoreView()">
         <div class="flex items-center gap-2.5 overflow-hidden w-full">
             <div class="w-6 h-6 rounded-full bg-orange-500 text-white flex items-center justify-center shrink-0 shadow-sm animate-pulse">
                 <i data-lucide="bell-ring" class="w-3.5 h-3.5"></i>
             </div>
-            <p id="notification-text" class="text-xs font-bold text-orange-800 truncate flex-1">新しいお知らせ</p>
+            <p id="notification-text" class="text-xs font-bold text-orange-800 truncate flex-1">試合結果が追加されました！</p>
         </div>
-        <button onclick="closeNotificationBar(event)" class="text-orange-400 hover:text-orange-600 shrink-0 ml-3 p-1.5 bg-orange-100/50 rounded-full hover:bg-orange-200 transition-colors">
+        <button type="button" onclick="closeNotificationBar(event)" class="text-orange-400 hover:text-orange-600 shrink-0 ml-3 p-1.5 bg-orange-100/50 rounded-full hover:bg-orange-200 transition-colors" aria-label="通知を閉じる">
             <i data-lucide="x" class="w-3.5 h-3.5"></i>
         </button>
     </div>
@@ -142,11 +142,8 @@
 
                         <!-- エンブレム風サブタイトルプレート -->
                         <div class="relative">
-                            <!-- 背面のずらしアクセント（立体感） -->
                             <div class="absolute inset-0 transform -skew-x-12 translate-x-1 translate-y-1 bg-orange-500 rounded-sm"></div>
-                            <!-- メインプレート -->
                             <div class="relative transform -skew-x-12 bg-gradient-to-r from-navy-900 via-navy-800 to-navy-900 px-5 sm:px-7 py-1.5 sm:py-2 border border-orange-400/80 rounded-sm shadow-lg overflow-hidden">
-                                <!-- 上部の光沢ハイライト -->
                                 <div class="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-white/60 to-transparent"></div>
                                 <p id="display-slogan-sub" class="font-slogan-sub transform skew-x-6 italic text-white text-sm sm:text-base font-black tracking-[0.22em] drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">
                                     全員で全力練習
@@ -170,8 +167,8 @@
                     ショートカットツール
                 </h2>
                 <div class="grid grid-cols-2 gap-4">
-                    <!-- 1. 試合スコア (メイン機能として大きく強調) -->
-                    <button id="link-scores" onclick="openScoreView()" class="col-span-2 bg-white/80 backdrop-blur-md p-5 rounded-2xl shadow-sm border border-white/60 flex flex-col items-center justify-center gap-3 hover:shadow-md hover:border-orange-200 transition-all active:scale-95 relative group">
+                    <!-- 1. 試合スコア -->
+                    <button type="button" id="link-scores" onclick="openScoreView()" class="col-span-2 bg-white/90 backdrop-blur-md p-5 rounded-2xl shadow-sm border border-white/60 flex flex-col items-center justify-center gap-3 hover:shadow-md hover:border-orange-200 transition-all active:scale-95 relative group">
                         <span id="score-count-badge" class="hidden absolute top-3 right-3 bg-orange-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow-sm">0</span>
                         <div class="bg-orange-50 text-orange-600 p-4 rounded-full group-hover:bg-orange-100 transition-colors shadow-xs">
                             <i data-lucide="trophy" class="w-7 h-7"></i>
@@ -180,7 +177,7 @@
                     </button>
 
                     <!-- 2. スケジュール -->
-                    <a id="btn-schedule" href="#" onclick="handleExternalLink(event, 'schedule', 'スケジュール')" class="bg-white/80 backdrop-blur-md p-5 rounded-2xl shadow-sm border border-white/60 flex flex-col items-center justify-center gap-3 hover:shadow-md hover:border-orange-200 transition-all active:scale-95 relative group">
+                    <a id="btn-schedule" href="#" onclick="handleExternalLink(event, 'schedule', 'スケジュール')" class="bg-white/90 backdrop-blur-md p-5 rounded-2xl shadow-sm border border-white/60 flex flex-col items-center justify-center gap-3 hover:shadow-md hover:border-orange-200 transition-all active:scale-95 relative group">
                         <span id="badge-schedule" class="hidden absolute top-3 right-3 w-2 h-2 rounded-full bg-green-500" title="URL設定済み"></span>
                         <div class="bg-blue-50 text-navy-800 p-4 rounded-full group-hover:bg-blue-100 transition-colors shadow-xs">
                             <i data-lucide="calendar-days" class="w-7 h-7"></i>
@@ -189,7 +186,7 @@
                     </a>
 
                     <!-- 3. 作戦ボード -->
-                    <a id="btn-tactics" href="#" onclick="handleExternalLink(event, 'tactics', '作戦ボード')" class="bg-white/80 backdrop-blur-md p-5 rounded-2xl shadow-sm border border-white/60 flex flex-col items-center justify-center gap-3 hover:shadow-md hover:border-orange-200 transition-all active:scale-95 relative group">
+                    <a id="btn-tactics" href="#" onclick="handleExternalLink(event, 'tactics', '作戦ボード')" class="bg-white/90 backdrop-blur-md p-5 rounded-2xl shadow-sm border border-white/60 flex flex-col items-center justify-center gap-3 hover:shadow-md hover:border-orange-200 transition-all active:scale-95 relative group">
                         <span id="badge-tactics" class="hidden absolute top-3 right-3 w-2 h-2 rounded-full bg-green-500" title="URL設定済み"></span>
                         <div class="bg-purple-50 text-purple-600 p-4 rounded-full group-hover:bg-purple-100 transition-colors shadow-xs">
                             <i data-lucide="clipboard-list" class="w-7 h-7"></i>
@@ -204,7 +201,7 @@
         <div id="score-view" class="hidden space-y-6 pb-6 animate-fade-in">
             <!-- ナビゲーションヘッダー -->
             <div id="score-sticky-header" class="flex items-center justify-between sticky top-[72px] z-30 bg-gray-50/95 backdrop-blur-sm py-3 -mx-4 px-4 shadow-sm border-b border-gray-200/50 transition-colors">
-                <button onclick="switchTab('home')" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white text-navy-900 text-xs font-bold rounded-xl shadow-sm border border-gray-200 hover:bg-gray-50 active:scale-95 transition-all">
+                <button type="button" onclick="switchTab('home')" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white text-navy-900 text-xs font-bold rounded-xl shadow-sm border border-gray-200 hover:bg-gray-50 active:scale-95 transition-all">
                     <i data-lucide="arrow-left" class="w-4 h-4 text-orange-500"></i>
                     ホームに戻る
                 </button>
@@ -229,19 +226,19 @@
 
                     <!-- ワンタップ日付ショートカット -->
                     <div class="flex flex-wrap gap-1.5">
-                        <button type="button" data-quick="today" onclick="applyQuickDate('today')" class="quick-date-btn flex-grow sm:flex-1 py-2 px-2 rounded-lg text-[11px] font-bold border transition-all active:scale-95 text-center">
+                        <button type="button" data-quick="today" onclick="applyQuickDate('today')" class="quick-date-btn flex-grow sm:flex-1 py-2 px-2 rounded-lg text-[11px] font-bold border transition-all active:scale-95 text-center bg-white text-gray-600 border-gray-200">
                             今日
                         </button>
-                        <button type="button" data-quick="yesterday" onclick="applyQuickDate('yesterday')" class="quick-date-btn flex-grow sm:flex-1 py-2 px-2 rounded-lg text-[11px] font-bold border transition-all active:scale-95 text-center">
+                        <button type="button" data-quick="yesterday" onclick="applyQuickDate('yesterday')" class="quick-date-btn flex-grow sm:flex-1 py-2 px-2 rounded-lg text-[11px] font-bold border transition-all active:scale-95 text-center bg-white text-gray-600 border-gray-200">
                             昨日
                         </button>
-                        <button type="button" data-quick="twoDaysAgo" onclick="applyQuickDate('twoDaysAgo')" class="quick-date-btn flex-grow sm:flex-1 py-2 px-2 rounded-lg text-[11px] font-bold border transition-all active:scale-95 text-center">
+                        <button type="button" data-quick="twoDaysAgo" onclick="applyQuickDate('twoDaysAgo')" class="quick-date-btn flex-grow sm:flex-1 py-2 px-2 rounded-lg text-[11px] font-bold border transition-all active:scale-95 text-center bg-white text-gray-600 border-gray-200">
                             一昨日
                         </button>
-                        <button type="button" data-quick="lastSat" onclick="applyQuickDate('lastSat')" class="quick-date-btn flex-grow sm:flex-1 py-2 px-2 rounded-lg text-[11px] font-bold border transition-all active:scale-95 text-center">
+                        <button type="button" data-quick="lastSat" onclick="applyQuickDate('lastSat')" class="quick-date-btn flex-grow sm:flex-1 py-2 px-2 rounded-lg text-[11px] font-bold border transition-all active:scale-95 text-center bg-white text-gray-600 border-gray-200">
                             直近の土曜
                         </button>
-                        <button type="button" data-quick="lastSun" onclick="applyQuickDate('lastSun')" class="quick-date-btn flex-grow sm:flex-1 py-2 px-2 rounded-lg text-[11px] font-bold border transition-all active:scale-95 text-center">
+                        <button type="button" data-quick="lastSun" onclick="applyQuickDate('lastSun')" class="quick-date-btn flex-grow sm:flex-1 py-2 px-2 rounded-lg text-[11px] font-bold border transition-all active:scale-95 text-center bg-white text-gray-600 border-gray-200">
                             直近の日曜
                         </button>
                     </div>
@@ -254,8 +251,8 @@
 
                         <div class="relative flex-1 bg-white border border-gray-200 rounded-xl py-2.5 px-3 flex items-center justify-center gap-2 shadow-xs hover:border-orange-400 transition-colors cursor-pointer">
                             <i data-lucide="calendar" class="w-4 h-4 text-orange-500 shrink-0 pointer-events-none"></i>
-                            <span id="match-date-display" class="text-sm font-black text-navy-900 tracking-tight pointer-events-none">2026年12月9日</span>
-                            <span id="match-date-weekday" class="text-xs font-bold px-1.5 py-0.5 rounded bg-orange-50 text-orange-600 pointer-events-none">(水)</span>
+                            <span id="match-date-display" class="text-sm font-black text-navy-900 tracking-tight pointer-events-none">2026年12月10日</span>
+                            <span id="match-date-weekday" class="text-xs font-bold px-1.5 py-0.5 rounded bg-orange-50 text-orange-600 pointer-events-none">(木)</span>
                             
                             <input type="date" id="match-date" required onchange="updateMatchDateUI()" class="full-clickable-date absolute inset-0 w-full h-full opacity-0 cursor-pointer z-20" aria-label="試合日を選択">
                         </div>
@@ -274,7 +271,7 @@
                     </div>
                     <div>
                         <label for="opponent-name" class="block text-xs font-bold text-gray-600 mb-1">対戦相手（相手チーム名） <span class="text-orange-500">*</span></label>
-                        <input type="text" id="opponent-name" placeholder="例：〇〇高校、△△クラブ" required class="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium text-gray-800 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-all">
+                        <input type="text" id="opponent-name" placeholder="例：〇〇中学、△△クラブ" required class="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium text-gray-800 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-all">
                     </div>
                 </div>
 
@@ -328,7 +325,7 @@
                     <textarea id="match-memo" rows="2" placeholder="速攻からの得点率が高かった。ディフェンスの連携が課題。" class="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-all"></textarea>
                 </div>
 
-                <button type="submit" class="w-full py-3.5 bg-orange-500 hover:bg-orange-600 text-white font-bold text-sm rounded-xl shadow-md shadow-orange-500/20 flex items-center justify-center gap-2 transition-all active:scale-98">
+                <button type="submit" id="submit-score-btn" class="w-full py-3.5 bg-orange-500 hover:bg-orange-600 text-white font-bold text-sm rounded-xl shadow-md shadow-orange-500/20 flex items-center justify-center gap-2 transition-all active:scale-98">
                     <i data-lucide="save" class="w-4 h-4"></i>
                     試合結果を登録する
                 </button>
@@ -354,7 +351,7 @@
         <div id="settings-view" class="hidden space-y-6 pb-6 animate-fade-in">
             <!-- ナビゲーションヘッダー -->
             <div id="settings-sticky-header" class="flex items-center justify-between sticky top-[72px] z-30 bg-gray-50/95 backdrop-blur-sm py-3 -mx-4 px-4 shadow-sm border-b border-gray-200/50 transition-colors">
-                <button onclick="switchTab('home')" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white text-navy-900 text-xs font-bold rounded-xl shadow-sm border border-gray-200 hover:bg-gray-50 active:scale-95 transition-all">
+                <button type="button" onclick="switchTab('home')" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white text-navy-900 text-xs font-bold rounded-xl shadow-sm border border-gray-200 hover:bg-gray-50 active:scale-95 transition-all">
                     <i data-lucide="arrow-left" class="w-4 h-4 text-orange-500"></i>
                     ホームに戻る
                 </button>
@@ -367,7 +364,7 @@
                     <div class="flex items-center justify-between border-b border-gray-100 pb-2">
                         <h3 class="text-sm font-bold text-navy-900 flex items-center gap-1.5">
                             <i data-lucide="palette" class="w-4 h-4 text-orange-500"></i>
-                            アプリ全体の背景色
+                            アプリ全体の背景色（個人設定）
                         </h3>
                         <button type="button" onclick="resetBgColor()" class="text-xs font-bold text-gray-500 hover:text-orange-600 transition-colors">
                             初期色に戻す
@@ -428,8 +425,9 @@
                     </div>
                 </div>
 
+                <!-- ショートカットURL設定 -->
                 <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 space-y-4">
-                    <h3 class="text-sm font-bold text-navy-900 border-b border-gray-100 pb-2">ショートカットURL設定</h3>
+                    <h3 class="text-sm font-bold text-navy-900 border-b border-gray-100 pb-2">ショートカットURL設定（全員共有）</h3>
                     <div>
                         <label for="setting-url-schedule" class="block text-xs font-bold text-gray-600 mb-1">スケジュールのURL</label>
                         <input type="url" id="setting-url-schedule" placeholder="https://..." class="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-orange-500">
@@ -455,11 +453,11 @@
                         <span id="settings-sync-label" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-600">接続待機中</span>
                     </div>
                     <p class="text-xs text-gray-500 leading-relaxed">
-                        登録された試合スコアや設定はクラウド経由でリアルタイムに同期され、チームメンバー全員で共有されます。
+                        登録された試合スコアやショートカットURLはクラウド経由でリアルタイムに同期され、チームメンバー全員で共有されます（背景色は端末ごとの個人設定です）。
                     </p>
                     <div class="bg-gray-50 rounded-xl p-3 border border-gray-200/80 space-y-1.5">
                         <div class="flex items-center justify-between">
-                            <span class="text-[11px] font-bold text-gray-500">あなたの端末ID（ユーザーID）</span>
+                            <span class="text-[11px] font-bold text-gray-500">あなたの端末ID / 接続状態</span>
                             <button type="button" onclick="copyUserId()" class="text-[11px] font-bold text-orange-600 hover:text-orange-700 flex items-center gap-1 active:scale-95">
                                 <i data-lucide="copy" class="w-3 h-3"></i>
                                 コピー
@@ -476,11 +474,11 @@
     <!-- ボトムナビゲーション -->
     <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 pb-safe z-50 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)]">
         <div class="flex justify-around items-center h-16 max-w-2xl mx-auto px-2">
-            <button onclick="switchTab('home')" class="flex flex-col items-center justify-center w-full h-full text-orange-500 active:scale-95 transition-transform" id="nav-home">
+            <button type="button" onclick="switchTab('home')" class="flex flex-col items-center justify-center w-full h-full text-orange-500 active:scale-95 transition-transform" id="nav-home">
                 <i data-lucide="home" class="w-6 h-6 mb-1"></i>
                 <span class="text-[10px] font-bold">ホーム</span>
             </button>
-            <button onclick="switchTab('settings')" class="flex flex-col items-center justify-center w-full h-full text-gray-400 hover:text-gray-600 active:scale-95 transition-transform" id="nav-settings">
+            <button type="button" onclick="switchTab('settings')" class="flex flex-col items-center justify-center w-full h-full text-gray-400 hover:text-gray-600 active:scale-95 transition-transform" id="nav-settings">
                 <i data-lucide="settings" class="w-6 h-6 mb-1"></i>
                 <span class="text-[10px] font-bold">設定</span>
             </button>
@@ -493,7 +491,10 @@
         import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // ▼ ご自身のFirebaseプロジェクトを使用する場合は、null を消して設定を貼り付けてください
-        const YOUR_FIREBASE_CONFIG = {
+        const YOUR_FIREBASE_CONFIG = 
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        let firebaseConfig = YOUR_FIREBASE_CONFIG; {
   apiKey: "AIzaSyB-ToEwvh6jUXRsF5spfws6m_AvRZjVDqk",
   authDomain: "todahandball.firebaseapp.com",
   projectId: "todahandball",
@@ -502,11 +503,12 @@
   appId: "1:753130027654:web:98b126b2360c0c1742ef07",
   measurementId: "G-KLKRRC6G2T"
 
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
-        let firebaseConfig = YOUR_FIREBASE_CONFIG;
-        
         if (!firebaseConfig && typeof __firebase_config !== 'undefined' && __firebase_config) {
-            firebaseConfig = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+            try {
+                firebaseConfig = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+            } catch (e) {
+                console.error('Firebase設定の解析に失敗しました:', e);
+            }
         }
 
         let app = null;
@@ -515,6 +517,8 @@
         let currentUser = null;
         let currentUserId = '';
         let bgSaveTimer = null;
+        let toastTimer = null;
+        let notificationTimer = null;
 
         const defaultSettings = {
             teamName: '戸田中',
@@ -530,21 +534,74 @@
         let appSettings = JSON.parse(JSON.stringify(defaultSettings));
         let matchRecords = [];
         let pendingDeleteId = null;
-        let isInitialMatchLoad = true; 
-        
-        // --- 既読管理の仕組み ---
-        // 最後に「試合スコア」画面を開いた時の時間をスマホのローカルに保存します
-        let lastSeenMatchTime = parseInt(localStorage.getItem('portal_lastSeenMatchTime') || '0', 10);
+        let isInitialMatchLoad = true;
+        let connectionTimeoutTimer = null;
 
-        function updateSyncStatusUI(status, userIdText = '') {
+        // 最後に「試合スコア」画面を開いた時刻（未読ベル判定用）
+        let lastSeenMatchTime = 0;
+
+        // ==========================================
+        // トースト・通知バー制御
+        // ==========================================
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            const textEl = document.getElementById('toast-text');
+            if (!container || !textEl) return;
+
+            textEl.textContent = message;
+            container.classList.remove('opacity-0', '-translate-y-2');
+            container.classList.add('opacity-100', 'translate-y-0');
+
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                container.classList.remove('opacity-100', 'translate-y-0');
+                container.classList.add('opacity-0', '-translate-y-2');
+            }, 3000);
+        }
+
+        function showNotificationBar(message) {
+            const bar = document.getElementById('notification-bar');
+            const textEl = document.getElementById('notification-text');
+            if (!bar || !textEl) return;
+
+            textEl.textContent = message || '試合結果が追加されました！';
+            bar.classList.remove('hidden');
+            requestAnimationFrame(() => {
+                bar.classList.remove('-translate-y-full', 'opacity-0');
+                bar.classList.add('translate-y-0', 'opacity-100');
+            });
+
+            if (notificationTimer) clearTimeout(notificationTimer);
+            notificationTimer = setTimeout(() => {
+                closeNotificationBar();
+            }, 6000);
+        }
+
+        function closeNotificationBar(event) {
+            if (event) event.stopPropagation();
+            const bar = document.getElementById('notification-bar');
+            if (!bar) return;
+
+            bar.classList.remove('translate-y-0', 'opacity-100');
+            bar.classList.add('-translate-y-full', 'opacity-0');
+            setTimeout(() => {
+                bar.classList.add('hidden');
+            }, 300);
+        }
+
+        // ==========================================
+        // クラウド同期ステータス表示
+        // ==========================================
+        function updateSyncStatusUI(status, detailText = '') {
             const dot = document.getElementById('sync-status-dot');
             const text = document.getElementById('sync-status-text');
             const settingsLabel = document.getElementById('settings-sync-label');
             const userIdEl = document.getElementById('display-user-id');
 
-            if (userIdText && userIdEl) userIdEl.textContent = userIdText;
+            if (detailText && userIdEl) userIdEl.textContent = detailText;
 
             if (status === 'connected') {
+                if (connectionTimeoutTimer) clearTimeout(connectionTimeoutTimer);
                 if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
                 if (text) text.textContent = '全員と共有中';
                 if (settingsLabel) {
@@ -552,10 +609,11 @@
                     settingsLabel.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-600';
                 }
             } else if (status === 'error') {
+                if (connectionTimeoutTimer) clearTimeout(connectionTimeoutTimer);
                 if (dot) dot.className = 'w-2 h-2 rounded-full bg-red-400';
                 if (text) text.textContent = '未接続';
                 if (settingsLabel) {
-                    settingsLabel.textContent = '接続エラー';
+                    settingsLabel.textContent = '未接続・設定エラー';
                     settingsLabel.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-red-50 text-red-600';
                 }
             } else {
@@ -565,7 +623,10 @@
         }
 
         function copyUserId() {
-            if (!currentUserId) return;
+            if (!currentUserId) {
+                showToast('IDがまだ取得できていません');
+                return;
+            }
             const tempInput = document.createElement('textarea');
             tempInput.value = currentUserId;
             document.body.appendChild(tempInput);
@@ -579,12 +640,21 @@
             document.body.removeChild(tempInput);
         }
 
+        // ==========================================
+        // Firebase 初期化とデータ購読
+        // ==========================================
         async function initCloudSync() {
             if (!firebaseConfig) {
-                console.warn('Firebase設定が見つかりません。オフラインモードで動作します。');
-                updateSyncStatusUI('error', '設定未検出');
+                console.warn('Firebase設定が見つかりません。');
+                updateSyncStatusUI('error', 'Firebase設定が未入力です（YOUR_FIREBASE_CONFIG を設定してください）');
                 return;
             }
+
+            connectionTimeoutTimer = setTimeout(() => {
+                if (!currentUser) {
+                    updateSyncStatusUI('error', '接続タイムアウト（通信環境またはFirebase設定を確認してください）');
+                }
+            }, 10000);
 
             try {
                 app = initializeApp(firebaseConfig);
@@ -607,7 +677,15 @@
                 });
             } catch (error) {
                 console.error('クラウド認証エラー:', error);
-                updateSyncStatusUI('error', '認証エラー');
+                let reason = error.message || '認証エラー';
+                if (error.code === 'auth/operation-not-allowed') {
+                    reason = 'Firebaseの「匿名ログイン(Anonymous)」が有効になっていません';
+                } else if (error.code === 'auth/unauthorized-domain') {
+                    reason = 'Firebaseの「承認済みドメイン」にこのサイトのURLを追加してください';
+                } else if (error.code === 'auth/invalid-api-key') {
+                    reason = 'FirebaseのAPIキーが正しくありません';
+                }
+                updateSyncStatusUI('error', reason);
                 showToast('クラウド接続に失敗しました');
             }
         }
@@ -623,90 +701,123 @@
             if (unsubPrivateSettings) unsubPrivateSettings();
             if (unsubMatches) unsubMatches();
 
+            // 1. チーム共有設定（ショートカットURLなど）
             const settingsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'team_portal');
             unsubSettings = onSnapshot(settingsDocRef, (docSnap) => {
                 if (docSnap.exists()) {
                     const data = docSnap.data();
                     if (data && data.urls) {
-                        appSettings.urls = data.urls;
+                        appSettings.urls = {
+                            schedule: data.urls.schedule || '',
+                            tactics: data.urls.tactics || ''
+                        };
                         applySettingsToUI();
                     }
                 }
+            }, (error) => {
+                console.error('共有設定の取得エラー:', error);
             });
 
+            // 2. 個人設定（背景色・既読時刻）
             const privateSettingsRef = doc(db, 'artifacts', appId, 'users', currentUserId, 'settings', 'preferences');
             unsubPrivateSettings = onSnapshot(privateSettingsRef, (docSnap) => {
                 if (docSnap.exists()) {
                     const data = docSnap.data();
-                    if (data && data.bgColor) {
-                        appSettings.bgColor = data.bgColor;
-                        applySettingsToUI();
+                    if (data) {
+                        if (data.bgColor) {
+                            appSettings.bgColor = data.bgColor;
+                            applySettingsToUI();
+                        }
+                        if (typeof data.lastSeenMatchTime === 'number') {
+                            lastSeenMatchTime = data.lastSeenMatchTime;
+                            updateUnreadBadge();
+                        }
                     }
                 }
+            }, (error) => {
+                console.error('個人設定の取得エラー:', error);
             });
 
+            // 3. 試合スコアデータ一覧
             const matchesColRef = collection(db, 'artifacts', appId, 'public', 'data', 'matches');
             unsubMatches = onSnapshot(matchesColRef, (snapshot) => {
-                let latestMatchCreatedAt = 0;
                 const records = [];
-
-                snapshot.forEach(docItem => {
-                    const data = docItem.data();
-                    records.push(data);
-                    if (data.createdAt > latestMatchCreatedAt) {
-                        latestMatchCreatedAt = data.createdAt;
-                    }
+                snapshot.forEach((docItem) => {
+                    records.push(docItem.data());
                 });
 
-                // 新着通知バーの表示（初回ロード時は出さない）
                 if (!isInitialMatchLoad) {
                     snapshot.docChanges().forEach((change) => {
                         if (change.type === 'added') {
-                            const data = change.doc.data();
                             showNotificationBar('試合結果が追加されました！');
                         }
                     });
                 }
 
-                records.sort((a, b) => b.createdAt - a.createdAt);
+                records.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
                 matchRecords = records;
                 renderMatchList();
-                updateScoreBadge(); 
-                
-                // 未読ベルバッジの判定（スコア画面を開いていない ＆ 新しいスコアがある場合）
-                const badge = document.getElementById('unread-badge');
-                if (latestMatchCreatedAt > lastSeenMatchTime) {
-                    badge.classList.remove('hidden');
-                } else {
-                    badge.classList.add('hidden');
-                }
+                updateScoreBadge();
+                updateUnreadBadge();
 
                 isInitialMatchLoad = false;
+            }, (error) => {
+                console.error('試合データの取得エラー:', error);
+                updateSyncStatusUI('error', 'データベースの読み取り権限エラー（Firestoreのルールを確認してください）');
             });
         }
 
-        async function saveSettingsToCloud(settings) {
-            if (!currentUser || !db) return false;
+        function updateUnreadBadge() {
+            const badge = document.getElementById('unread-badge');
+            if (!badge) return;
+            const latestMatchCreatedAt = matchRecords.length > 0 ? (matchRecords[0].createdAt || 0) : 0;
+            if (latestMatchCreatedAt > lastSeenMatchTime) {
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        function updateScoreBadge() {
+            const badge = document.getElementById('score-count-badge');
+            if (!badge) return;
+            if (matchRecords.length > 0) {
+                badge.textContent = `${matchRecords.length}件`;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        // ==========================================
+        // Firestore 書き込み処理 (すべて async)
+        // ==========================================
+        async function saveSharedSettingsToCloud(urls) {
+            if (!currentUser || !db) {
+                showToast('未接続のため保存できません');
+                return false;
+            }
             try {
                 const settingsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'team_portal');
                 await setDoc(settingsDocRef, {
-                    urls: settings.urls,
-                    updatedBy: currentUserId,
-                    updatedAt: Date.now()
+                    urls,
+                    updatedAt: Date.now(),
+                    updatedBy: currentUserId
                 }, { merge: true });
                 return true;
             } catch (error) {
                 console.error('共有設定の保存エラー:', error);
+                showToast('設定の保存に失敗しました');
                 return false;
             }
         }
 
-        async function savePrivateSettingsToCloud(bgColorHex) {
+        async function savePrivateSettingsToCloud(partialData) {
             if (!currentUser || !db) return false;
             try {
                 const privateDocRef = doc(db, 'artifacts', appId, 'users', currentUserId, 'settings', 'preferences');
                 await setDoc(privateDocRef, {
-                    bgColor: bgColorHex,
+                    ...partialData,
                     updatedAt: Date.now()
                 }, { merge: true });
                 return true;
@@ -718,66 +829,66 @@
 
         async function saveMatchToCloud(record) {
             if (!currentUser || !db) {
-                showToast('クラウド接続待機中です。少し待ってからお試しください。');
+                showToast('未接続のため登録できません');
                 return false;
             }
             try {
                 const matchDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'matches', record.id);
-                await setDoc(matchDocRef, {
-                    ...record,
-                    createdBy: currentUserId
-                });
+                await setDoc(matchDocRef, record);
                 return true;
             } catch (error) {
-                console.error('試合結果のクラウド保存エラー:', error);
+                console.error('試合データの保存エラー:', error);
                 showToast('試合結果の保存に失敗しました');
                 return false;
             }
         }
 
-        async function deleteMatchFromCloud(id) {
+        async function deleteMatchRecord(id) {
+            if (pendingDeleteId !== id) {
+                pendingDeleteId = id;
+                renderMatchList();
+                setTimeout(() => {
+                    if (pendingDeleteId === id) {
+                        pendingDeleteId = null;
+                        renderMatchList();
+                    }
+                }, 3500);
+                return;
+            }
+
+            pendingDeleteId = null;
             if (!currentUser || !db) {
-                showToast('クラウド接続待機中です');
-                return false;
+                showToast('未接続のため削除できません');
+                return;
             }
             try {
                 const matchDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'matches', id);
                 await deleteDoc(matchDocRef);
-                return true;
+                showToast('試合記録を削除しました');
             } catch (error) {
-                console.error('試合結果の削除エラー:', error);
+                console.error('削除エラー:', error);
                 showToast('削除に失敗しました');
-                return false;
             }
         }
 
-        function isDarkColor(hex) {
-            const cleanHex = hex.replace('#', '');
-            if (cleanHex.length !== 6) return false;
-            const r = parseInt(cleanHex.substring(0, 2), 16);
-            const g = parseInt(cleanHex.substring(2, 4), 16);
-            const b = parseInt(cleanHex.substring(4, 6), 16);
-            const yiq = ((r * 299) + (g * 587) + (b * 114)) / 1000;
-            return yiq < 128;
+        // ==========================================
+        // UI 反映・背景色・タブ切り替え
+        // ==========================================
+        function isColorDark(hexColor) {
+            const hex = hexColor.replace('#', '');
+            if (hex.length !== 6) return false;
+            const r = parseInt(hex.substring(0, 2), 16);
+            const g = parseInt(hex.substring(2, 4), 16);
+            const b = parseInt(hex.substring(4, 6), 16);
+            const brightness = (r * 299 + g * 587 + b * 114) / 1000;
+            return brightness < 128;
         }
 
         function applyBackgroundColor(hex) {
             document.body.style.backgroundColor = hex;
+            const dark = isColorDark(hex);
 
-            const cleanHex = hex.replace('#', '');
-            if (cleanHex.length === 6) {
-                const r = parseInt(cleanHex.substring(0, 2), 16);
-                const g = parseInt(cleanHex.substring(2, 4), 16);
-                const b = parseInt(cleanHex.substring(4, 6), 16);
-                const rgbaBg = `rgba(${r}, ${g}, ${b}, 0.92)`;
-                const scoreHeader = document.getElementById('score-sticky-header');
-                const settingsHeader = document.getElementById('settings-sticky-header');
-                if (scoreHeader) scoreHeader.style.backgroundColor = rgbaBg;
-                if (settingsHeader) settingsHeader.style.backgroundColor = rgbaBg;
-            }
-
-            const dark = isDarkColor(hex);
-            document.querySelectorAll('.bg-adaptive-text').forEach(el => {
+            document.querySelectorAll('.bg-adaptive-text').forEach((el) => {
                 if (dark) {
                     el.classList.remove('text-navy-800', 'text-navy-900', 'text-gray-400');
                     el.classList.add('text-white');
@@ -790,26 +901,59 @@
                     }
                 }
             });
+
+            const scoreHeader = document.getElementById('score-sticky-header');
+            const settingsHeader = document.getElementById('settings-sticky-header');
+            [scoreHeader, settingsHeader].forEach((header) => {
+                if (!header) return;
+                if (dark) {
+                    header.style.backgroundColor = 'rgba(15, 23, 42, 0.9)';
+                } else {
+                    header.style.backgroundColor = 'rgba(249, 250, 251, 0.95)';
+                }
+            });
+        }
+
+        function applySettingsToUI() {
+            const bgColor = appSettings.bgColor || defaultSettings.bgColor;
+            applyBackgroundColor(bgColor);
+
+            const colorPicker = document.getElementById('setting-bg-color');
+            const colorCode = document.getElementById('bg-color-code');
+            if (colorPicker) colorPicker.value = bgColor;
+            if (colorCode) colorCode.textContent = bgColor.toUpperCase();
+
+            const schedInput = document.getElementById('setting-url-schedule');
+            const tacticsInput = document.getElementById('setting-url-tactics');
+            if (schedInput) schedInput.value = appSettings.urls.schedule || '';
+            if (tacticsInput) tacticsInput.value = appSettings.urls.tactics || '';
+
+            const badgeSchedule = document.getElementById('badge-schedule');
+            const badgeTactics = document.getElementById('badge-tactics');
+            if (badgeSchedule) {
+                badgeSchedule.classList.toggle('hidden', !appSettings.urls.schedule);
+            }
+            if (badgeTactics) {
+                badgeTactics.classList.toggle('hidden', !appSettings.urls.tactics);
+            }
         }
 
         function handleBgColorInput(hex) {
-            document.getElementById('bg-color-code').textContent = hex.toUpperCase();
+            const codeEl = document.getElementById('bg-color-code');
+            if (codeEl) codeEl.textContent = hex.toUpperCase();
             applyBackgroundColor(hex);
-            
-            const updatedSettings = {
-                ...appSettings,
-                bgColor: hex
-            };
-            appSettings = updatedSettings;
+
+            appSettings.bgColor = hex;
 
             if (bgSaveTimer) clearTimeout(bgSaveTimer);
             bgSaveTimer = setTimeout(() => {
-                savePrivateSettingsToCloud(hex);
-            }, 200);
+                savePrivateSettingsToCloud({ bgColor: hex });
+            }, 250);
         }
 
         function selectPresetBgColor(hex) {
-            document.getElementById('setting-bg-color').value = hex;
+            const picker = document.getElementById('setting-bg-color');
+            if (picker) picker.value = hex;
             handleBgColorInput(hex);
         }
 
@@ -818,502 +962,368 @@
             showToast('背景色を初期色に戻しました');
         }
 
-        document.addEventListener('DOMContentLoaded', () => {
-            lucide.createIcons();
-
-            const today = new Date();
-            const offset = today.getTimezoneOffset() * 60000;
-            const localISOTime = (new Date(today - offset)).toISOString().split('T')[0];
-            document.getElementById('match-date').value = localISOTime;
-            updateMatchDateUI();
-
-            applySettingsToUI();
-            setupScoreLiveCalculation();
-            initCloudSync();
-        });
-
-        function showToast(message) {
-            const container = document.getElementById('toast-container');
-            const text = document.getElementById('toast-text');
-            text.textContent = message;
-            
-            container.classList.remove('opacity-0', '-translate-y-2');
-            container.classList.add('opacity-100', 'translate-y-0');
-            
-            setTimeout(() => {
-                container.classList.remove('opacity-100', 'translate-y-0');
-                container.classList.add('opacity-0', '-translate-y-2');
-            }, 3000);
-        }
-
-        function showNotificationBar(message) {
-            const bar = document.getElementById('notification-bar');
-            const text = document.getElementById('notification-text');
-            text.textContent = message;
-            
-            bar.classList.remove('hidden');
-            requestAnimationFrame(() => {
-                requestAnimationFrame(() => {
-                    bar.classList.remove('-translate-y-full', 'opacity-0');
-                    bar.classList.add('flex');
-                });
-            });
-            
-            if (window.notificationTimer) clearTimeout(window.notificationTimer);
-            window.notificationTimer = setTimeout(() => {
-                closeNotificationBar();
-            }, 6000);
-        }
-
-        function closeNotificationBar(e) {
-            if(e) e.stopPropagation();
-            const bar = document.getElementById('notification-bar');
-            bar.classList.add('-translate-y-full', 'opacity-0');
-            setTimeout(() => {
-                bar.classList.add('hidden');
-                bar.classList.remove('flex');
-            }, 300);
-        }
-
-        function updateMatchDateUI() {
-            const dateInput = document.getElementById('match-date');
-            if (!dateInput.value) return;
-
-            const date = new Date(dateInput.value);
-            const y = date.getFullYear();
-            const m = date.getMonth() + 1;
-            const d = date.getDate();
-            const dayIdx = date.getDay();
-            const days = ['日', '月', '火', '水', '木', '金', '土'];
-            
-            document.getElementById('match-date-display').textContent = `${y}年${m}月${d}日`;
-            
-            const weekdaySpan = document.getElementById('match-date-weekday');
-            weekdaySpan.textContent = `(${days[dayIdx]})`;
-            
-            weekdaySpan.className = 'text-xs font-bold px-1.5 py-0.5 rounded pointer-events-none ';
-            if (dayIdx === 0) {
-                weekdaySpan.className += 'bg-red-50 text-red-600';
-            } else if (dayIdx === 6) {
-                weekdaySpan.className += 'bg-blue-50 text-blue-600';
-            } else {
-                weekdaySpan.className += 'bg-orange-50 text-orange-600';
-            }
-
-            updateQuickDateButtons(dateInput.value);
-        }
-
-        function shiftMatchDate(days) {
-            const dateInput = document.getElementById('match-date');
-            const current = new Date(dateInput.value || new Date());
-            current.setDate(current.getDate() + days);
-            const offset = current.getTimezoneOffset() * 60000;
-            const localISOTime = (new Date(current - offset)).toISOString().split('T')[0];
-            dateInput.value = localISOTime;
-            updateMatchDateUI();
-        }
-
-        function applyQuickDate(type) {
-            const dateInput = document.getElementById('match-date');
-            const targetDate = new Date();
-
-            if (type === 'yesterday') {
-                targetDate.setDate(targetDate.getDate() - 1);
-            } else if (type === 'twoDaysAgo') {
-                targetDate.setDate(targetDate.getDate() - 2);
-            } else if (type === 'lastSat') {
-                const day = targetDate.getDay();
-                const diff = day >= 6 ? day - 6 : day + 1;
-                targetDate.setDate(targetDate.getDate() - diff);
-            } else if (type === 'lastSun') {
-                const day = targetDate.getDay();
-                const diff = day === 0 ? 0 : day;
-                targetDate.setDate(targetDate.getDate() - diff);
-            }
-
-            const offset = targetDate.getTimezoneOffset() * 60000;
-            const localISOTime = (new Date(targetDate - offset)).toISOString().split('T')[0];
-            dateInput.value = localISOTime;
-            updateMatchDateUI();
-        }
-
-        function updateQuickDateButtons(currentDateStr) {
-            const buttons = document.querySelectorAll('.quick-date-btn');
-            buttons.forEach(btn => {
-                btn.classList.remove('bg-orange-500', 'text-white', 'border-orange-500');
-                btn.classList.add('bg-white', 'text-gray-600', 'border-gray-200');
-            });
-
-            const today = new Date();
-            const getStr = (d) => {
-                const offset = d.getTimezoneOffset() * 60000;
-                return (new Date(d - offset)).toISOString().split('T')[0];
-            };
-
-            const map = {
-                'today': getStr(today),
-                'yesterday': getStr(new Date(today.getTime() - 86400000)),
-                'twoDaysAgo': getStr(new Date(today.getTime() - 86400000 * 2))
-            };
-            
-            let lastSat = new Date();
-            const satDiff = lastSat.getDay() >= 6 ? lastSat.getDay() - 6 : lastSat.getDay() + 1;
-            lastSat.setDate(lastSat.getDate() - satDiff);
-            map['lastSat'] = getStr(lastSat);
-
-            let lastSun = new Date();
-            const sunDiff = lastSun.getDay() === 0 ? 0 : lastSun.getDay();
-            lastSun.setDate(lastSun.getDate() - sunDiff);
-            map['lastSun'] = getStr(lastSun);
-
-            const type = Object.keys(map).find(key => map[key] === currentDateStr);
-            if (type) {
-                const activeBtn = document.querySelector(`.quick-date-btn[data-quick="${type}"]`);
-                if (activeBtn) {
-                    activeBtn.classList.remove('bg-white', 'text-gray-600', 'border-gray-200');
-                    activeBtn.classList.add('bg-orange-500', 'text-white', 'border-orange-500');
-                }
-            }
-        }
-
-        function setupScoreLiveCalculation() {
-            const inputs = ['my-first', 'my-second', 'opp-first', 'opp-second'];
-            inputs.forEach(id => {
-                const el = document.getElementById(id);
-                if (el) {
-                    el.addEventListener('input', updateLiveScoreTotals);
-                }
-            });
-        }
-
-        function applySettingsToUI() {
-            const currentTeamName = defaultSettings.teamName;
-            const currentBgColor = appSettings.bgColor || defaultSettings.bgColor;
-
-            applyBackgroundColor(currentBgColor);
-
-            document.getElementById('display-slogan-main').textContent = defaultSettings.sloganMain;
-            document.getElementById('display-slogan-sub').textContent = defaultSettings.sloganSub;
-            
-            document.getElementById('form-my-team-label').textContent = currentTeamName;
-            document.querySelector('label[for="my-first"]').textContent = `前半`;
-            document.querySelector('label[for="my-second"]').textContent = `後半`;
-            document.querySelector('label[for="opp-first"]').textContent = `前半`;
-            document.querySelector('label[for="opp-second"]').textContent = `後半`;
-
-            document.getElementById('setting-bg-color').value = currentBgColor;
-            document.getElementById('bg-color-code').textContent = currentBgColor.toUpperCase();
-            document.getElementById('setting-url-schedule').value = appSettings.urls.schedule || '';
-            document.getElementById('setting-url-tactics').value = appSettings.urls.tactics || '';
-
-            ['schedule', 'tactics'].forEach(key => {
-                const badge = document.getElementById(`badge-${key}`);
-                if (appSettings.urls[key] && appSettings.urls[key].trim() !== '') {
-                    badge.classList.remove('hidden');
-                } else {
-                    badge.classList.add('hidden');
-                }
-            });
-
-            updateScoreBadge();
-        }
-
-        function updateScoreBadge() {
-            const badge = document.getElementById('score-count-badge');
-            if (matchRecords.length > 0) {
-                badge.textContent = `${matchRecords.length}件`;
-                badge.classList.remove('hidden');
-            } else {
-                badge.classList.add('hidden');
-            }
-        }
-
-        function switchTab(tab) {
+        function switchTab(tabName) {
             const homeView = document.getElementById('home-view');
             const scoreView = document.getElementById('score-view');
             const settingsView = document.getElementById('settings-view');
             const navHome = document.getElementById('nav-home');
             const navSettings = document.getElementById('nav-settings');
 
-            homeView.classList.add('hidden');
-            scoreView.classList.add('hidden');
-            settingsView.classList.add('hidden');
+            if (homeView) homeView.classList.add('hidden');
+            if (scoreView) scoreView.classList.add('hidden');
+            if (settingsView) settingsView.classList.add('hidden');
 
-            navHome.classList.remove('text-orange-500');
-            navHome.classList.add('text-gray-400');
-            navSettings.classList.remove('text-orange-500');
-            navSettings.classList.add('text-gray-400');
+            if (navHome) {
+                navHome.classList.remove('text-orange-500');
+                navHome.classList.add('text-gray-400');
+            }
+            if (navSettings) {
+                navSettings.classList.remove('text-orange-500');
+                navSettings.classList.add('text-gray-400');
+            }
 
-            if (tab === 'home') {
-                homeView.classList.remove('hidden');
-                navHome.classList.remove('text-gray-400');
-                navHome.classList.add('text-orange-500');
-            } else if (tab === 'settings') {
-                settingsView.classList.remove('hidden');
-                navSettings.classList.remove('text-gray-400');
-                navSettings.classList.add('text-orange-500');
+            if (tabName === 'home') {
+                if (homeView) homeView.classList.remove('hidden');
+                if (navHome) {
+                    navHome.classList.remove('text-gray-400');
+                    navHome.classList.add('text-orange-500');
+                }
+            } else if (tabName === 'score') {
+                if (scoreView) scoreView.classList.remove('hidden');
+            } else if (tabName === 'settings') {
+                if (settingsView) settingsView.classList.remove('hidden');
+                if (navSettings) {
+                    navSettings.classList.remove('text-gray-400');
+                    navSettings.classList.add('text-orange-500');
+                }
             }
 
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        // スコア画面を開いた時の処理
         function openScoreView() {
-            // スコア画面を開いた時間をローカルに記録し、ベルの未読バッジを消す
             lastSeenMatchTime = Date.now();
-            localStorage.setItem('portal_lastSeenMatchTime', lastSeenMatchTime.toString());
-            document.getElementById('unread-badge').classList.add('hidden');
-            
-            // もし通知バーが出ていたら閉じる
+            const badge = document.getElementById('unread-badge');
+            if (badge) badge.classList.add('hidden');
+            savePrivateSettingsToCloud({ lastSeenMatchTime });
+
             closeNotificationBar();
-
-            document.getElementById('home-view').classList.add('hidden');
-            document.getElementById('settings-view').classList.add('hidden');
-            document.getElementById('score-view').classList.remove('hidden');
-
-            document.getElementById('nav-home').classList.add('text-orange-500');
-            document.getElementById('nav-home').classList.remove('text-gray-400');
-            document.getElementById('nav-settings').classList.remove('text-orange-500');
-            document.getElementById('nav-settings').classList.add('text-gray-400');
-
-            renderMatchList();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            switchTab('score');
         }
 
         function handleExternalLink(event, key, label) {
             event.preventDefault();
-            const url = appSettings.urls[key];
-            if (url && url.trim() !== '') {
-                window.open(url, '_blank', 'noopener,noreferrer');
-            } else {
-                showToast(`「${label}」のURLが未設定です。設定画面から登録できます。`);
-            }
-        }
-
-        function updateLiveScoreTotals() {
-            const my1 = Math.max(0, parseInt(document.getElementById('my-first').value, 10) || 0);
-            const my2 = Math.max(0, parseInt(document.getElementById('my-second').value, 10) || 0);
-            const opp1 = Math.max(0, parseInt(document.getElementById('opp-first').value, 10) || 0);
-            const opp2 = Math.max(0, parseInt(document.getElementById('opp-second').value, 10) || 0);
-
-            const myTotal = my1 + my2;
-            const oppTotal = opp1 + opp2;
-
-            document.getElementById('my-total-display').textContent = myTotal;
-            document.getElementById('opp-total-display').textContent = oppTotal;
-
-            const previewBadge = document.getElementById('live-result-preview');
-            if (myTotal > oppTotal) {
-                previewBadge.textContent = 'WIN';
-                previewBadge.className = 'px-2.5 py-0.5 rounded bg-orange-500 text-white font-black tracking-wider';
-            } else if (myTotal < oppTotal) {
-                previewBadge.textContent = 'LOSE';
-                previewBadge.className = 'px-2.5 py-0.5 rounded bg-blue-500/30 text-blue-200 font-black tracking-wider';
-            } else {
-                previewBadge.textContent = 'DRAW';
-                previewBadge.className = 'px-2.5 py-0.5 rounded bg-white/10 text-gray-200 font-black tracking-wider';
-            }
-        }
-
-        document.getElementById('score-form').addEventListener('submit', async (e) => {
-            e.preventDefault();
-
-            const date = document.getElementById('match-date').value;
-            const matchType = document.getElementById('match-type').value.trim();
-            const opponent = document.getElementById('opponent-name').value.trim();
-            const myFirst = Math.max(0, parseInt(document.getElementById('my-first').value, 10) || 0);
-            const mySecond = Math.max(0, parseInt(document.getElementById('my-second').value, 10) || 0);
-            const oppFirst = Math.max(0, parseInt(document.getElementById('opp-first').value, 10) || 0);
-            const oppSecond = Math.max(0, parseInt(document.getElementById('opp-second').value, 10) || 0);
-            const memo = document.getElementById('match-memo').value.trim();
-
-            if (!date || !matchType || !opponent) {
-                showToast('必須項目を入力してください');
+            const url = appSettings.urls ? appSettings.urls[key] : '';
+            if (!url) {
+                showToast(`${label}のURLが未設定です。設定画面から登録してください`);
+                switchTab('settings');
                 return;
             }
+            window.open(url, '_blank', 'noopener,noreferrer');
+        }
 
-            const now = Date.now();
-            const newRecord = {
-                id: `${now}_${Math.random().toString(36).substring(2, 7)}`,
-                date,
-                matchType,
-                opponent,
-                myFirst,
-                mySecond,
-                myTotal: myFirst + mySecond,
-                oppFirst,
-                oppSecond,
-                oppTotal: oppFirst + oppSecond,
-                memo,
-                createdAt: now
+        // ==========================================
+        // 日付操作＆スコア計算・一覧描画
+        // ==========================================
+        function getLocalISODate(dateObj) {
+            const offset = dateObj.getTimezoneOffset() * 60000;
+            return new Date(dateObj.getTime() - offset).toISOString().split('T')[0];
+        }
+
+        function updateMatchDateUI() {
+            const input = document.getElementById('match-date');
+            const display = document.getElementById('match-date-display');
+            const weekdayEl = document.getElementById('match-date-weekday');
+            if (!input || !input.value) return;
+
+            const parts = input.value.split('-');
+            if (parts.length !== 3) return;
+            const year = parseInt(parts[0], 10);
+            const month = parseInt(parts[1], 10);
+            const day = parseInt(parts[2], 10);
+            const dateObj = new Date(year, month - 1, day);
+            const weekdays = ['日', '月', '火', '水', '木', '金', '土'];
+            const w = weekdays[dateObj.getDay()];
+
+            if (display) display.textContent = `${year}年${month}月${day}日`;
+            if (weekdayEl) {
+                weekdayEl.textContent = `(${w})`;
+                if (dateObj.getDay() === 0) {
+                    weekdayEl.className = 'text-xs font-bold px-1.5 py-0.5 rounded bg-red-50 text-red-600 pointer-events-none';
+                } else if (dateObj.getDay() === 6) {
+                    weekdayEl.className = 'text-xs font-bold px-1.5 py-0.5 rounded bg-blue-50 text-blue-600 pointer-events-none';
+                } else {
+                    weekdayEl.className = 'text-xs font-bold px-1.5 py-0.5 rounded bg-orange-50 text-orange-600 pointer-events-none';
+                }
+            }
+        }
+
+        function applyQuickDate(type) {
+            const now = new Date();
+            const target = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+            if (type === 'yesterday') {
+                target.setDate(target.getDate() - 1);
+            } else if (type === 'twoDaysAgo') {
+                target.setDate(target.getDate() - 2);
+            } else if (type === 'lastSat') {
+                const day = target.getDay();
+                const diff = day === 6 ? 0 : (day + 1);
+                target.setDate(target.getDate() - diff);
+            } else if (type === 'lastSun') {
+                const day = target.getDay();
+                target.setDate(target.getDate() - day);
+            }
+
+            const input = document.getElementById('match-date');
+            if (input) {
+                input.value = getLocalISODate(target);
+                updateMatchDateUI();
+            }
+
+            document.querySelectorAll('.quick-date-btn').forEach((btn) => {
+                if (btn.dataset.quick === type) {
+                    btn.className = 'quick-date-btn flex-grow sm:flex-1 py-2 px-2 rounded-lg text-[11px] font-bold border transition-all active:scale-95 text-center bg-orange-500 text-white border-orange-500 shadow-xs';
+                } else {
+                    btn.className = 'quick-date-btn flex-grow sm:flex-1 py-2 px-2 rounded-lg text-[11px] font-bold border transition-all active:scale-95 text-center bg-white text-gray-600 border-gray-200';
+                }
+            });
+        }
+
+        function shiftMatchDate(deltaDays) {
+            const input = document.getElementById('match-date');
+            if (!input || !input.value) return;
+
+            const parts = input.value.split('-');
+            const current = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+            current.setDate(current.getDate() + deltaDays);
+            input.value = getLocalISODate(current);
+            updateMatchDateUI();
+
+            document.querySelectorAll('.quick-date-btn').forEach((btn) => {
+                btn.className = 'quick-date-btn flex-grow sm:flex-1 py-2 px-2 rounded-lg text-[11px] font-bold border transition-all active:scale-95 text-center bg-white text-gray-600 border-gray-200';
+            });
+        }
+
+        function setupScoreLiveCalculation() {
+            const myFirstEl = document.getElementById('my-first');
+            const mySecondEl = document.getElementById('my-second');
+            const oppFirstEl = document.getElementById('opp-first');
+            const oppSecondEl = document.getElementById('opp-second');
+            const oppNameEl = document.getElementById('opponent-name');
+
+            const recalculate = () => {
+                const my1 = parseInt(myFirstEl.value, 10) || 0;
+                const my2 = parseInt(mySecondEl.value, 10) || 0;
+                const opp1 = parseInt(oppFirstEl.value, 10) || 0;
+                const opp2 = parseInt(oppSecondEl.value, 10) || 0;
+
+                const myTotal = my1 + my2;
+                const oppTotal = opp1 + opp2;
+
+                document.getElementById('my-total-display').textContent = String(myTotal);
+                document.getElementById('opp-total-display').textContent = String(oppTotal);
+
+                const previewEl = document.getElementById('live-result-preview');
+                if (myTotal > oppTotal) {
+                    previewEl.textContent = 'WIN';
+                    previewEl.className = 'px-2.5 py-0.5 rounded bg-emerald-500 text-white font-black';
+                } else if (myTotal < oppTotal) {
+                    previewEl.textContent = 'LOSE';
+                    previewEl.className = 'px-2.5 py-0.5 rounded bg-rose-500 text-white font-black';
+                } else {
+                    previewEl.textContent = 'DRAW';
+                    previewEl.className = 'px-2.5 py-0.5 rounded bg-white/10 text-gray-200 font-bold';
+                }
             };
 
-            const success = await saveMatchToCloud(newRecord);
-            if (!success) return;
+            [myFirstEl, mySecondEl, oppFirstEl, oppSecondEl].forEach((el) => {
+                if (el) el.addEventListener('input', recalculate);
+            });
 
-            // 自分で登録した時も、既読時間を更新してバッジを消す
-            lastSeenMatchTime = now;
-            localStorage.setItem('portal_lastSeenMatchTime', lastSeenMatchTime.toString());
-            document.getElementById('unread-badge').classList.add('hidden');
-
-            document.getElementById('match-type').value = '';
-            document.getElementById('opponent-name').value = '';
-            document.getElementById('my-first').value = '';
-            document.getElementById('my-second').value = '';
-            document.getElementById('opp-first').value = '';
-            document.getElementById('opp-second').value = '';
-            document.getElementById('match-memo').value = '';
-            document.getElementById('form-opp-team-label').textContent = '相手チーム';
-            updateLiveScoreTotals();
-
-            showToast('試合結果を登録し、チームに共有しました！');
-        });
+            if (oppNameEl) {
+                oppNameEl.addEventListener('input', () => {
+                    const label = document.getElementById('form-opp-team-label');
+                    if (label) label.textContent = oppNameEl.value.trim() || '相手チーム';
+                });
+            }
+        }
 
         function escapeHTML(str) {
-            return String(str)
+            return String(str || '')
                 .replace(/&/g, '&amp;')
                 .replace(/</g, '&lt;')
                 .replace(/>/g, '&gt;')
                 .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#039;');
+                .replace(/'/g, '&#39;');
         }
 
         function renderMatchList() {
             const container = document.getElementById('match-list-container');
-            const countLabel = document.getElementById('match-list-count');
-            countLabel.textContent = `${matchRecords.length}件`;
+            const countEl = document.getElementById('match-list-count');
+            if (!container) return;
+
+            if (countEl) countEl.textContent = `${matchRecords.length}件`;
 
             if (matchRecords.length === 0) {
                 container.innerHTML = `
-                    <div class="bg-white rounded-2xl p-8 text-center border border-dashed border-gray-200 space-y-2">
-                        <div class="w-12 h-12 bg-gray-50 text-gray-400 rounded-full flex items-center justify-center mx-auto mb-2">
-                            <i data-lucide="clipboard-x" class="w-6 h-6"></i>
+                    <div class="bg-white/90 rounded-2xl p-8 text-center border border-gray-100 shadow-xs space-y-2">
+                        <div class="w-12 h-12 rounded-full bg-gray-100 text-gray-400 flex items-center justify-center mx-auto">
+                            <i data-lucide="trophy" class="w-6 h-6"></i>
                         </div>
-                        <p class="text-sm font-bold text-gray-700">まだ試合結果が登録されていません。</p>
-                        <p class="text-xs text-gray-500">上のフォームから試合結果を入力してください。</p>
+                        <p class="text-sm font-bold text-gray-600">まだ試合結果が登録されていません</p>
+                        <p class="text-xs text-gray-400">上のフォームから試合スコアを入力して登録しましょう</p>
                     </div>
                 `;
-                lucide.createIcons();
+                if (typeof lucide !== 'undefined') lucide.createIcons();
                 return;
             }
 
-            const myTeamName = escapeHTML(defaultSettings.teamName);
-
-            container.innerHTML = matchRecords.map(match => {
-                let resultBadge = '';
-                let leftBarColor = 'bg-gray-400';
-                let myScoreColor = 'text-navy-900';
-
-                if (match.myTotal > match.oppTotal) {
-                    resultBadge = '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-orange-500 text-white tracking-wider shadow-sm">WIN</span>';
-                    leftBarColor = 'bg-orange-500';
-                    myScoreColor = 'text-orange-600';
-                } else if (match.myTotal < match.oppTotal) {
-                    resultBadge = '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-slate-600 text-white tracking-wider">LOSE</span>';
-                    leftBarColor = 'bg-slate-500';
-                } else {
-                    resultBadge = '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-blue-100 text-navy-800 tracking-wider">DRAW</span>';
-                    leftBarColor = 'bg-blue-500';
-                }
-
-                const formattedDate = escapeHTML(match.date.replace(/-/g, '/'));
-                const safeType = escapeHTML(match.matchType);
-                const safeOpponent = escapeHTML(match.opponent);
-                const safeMemo = match.memo ? escapeHTML(match.memo) : '';
-
-                const isConfirming = pendingDeleteId === match.id;
-                const deleteBtnHtml = isConfirming
-                    ? `<button onclick="confirmDeleteMatch('${match.id}')" class="px-2.5 py-1 bg-red-600 text-white text-[11px] font-bold rounded-lg hover:bg-red-700 transition-colors flex items-center gap-1">
-                         <i data-lucide="trash-2" class="w-3 h-3"></i>本当に削除
-                       </button>`
-                    : `<button onclick="requestDeleteMatch('${match.id}')" class="p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors" title="削除">
-                         <i data-lucide="trash-2" class="w-4 h-4"></i>
-                       </button>`;
+            container.innerHTML = matchRecords.map((item) => {
+                const isWin = item.myTotal > item.oppTotal;
+                const isLose = item.myTotal < item.oppTotal;
+                const badgeClass = isWin
+                    ? 'bg-emerald-50 text-emerald-600 border-emerald-200'
+                    : isLose
+                    ? 'bg-rose-50 text-rose-600 border-rose-200'
+                    : 'bg-gray-100 text-gray-600 border-gray-200';
+                const badgeText = isWin ? 'WIN' : isLose ? 'LOSE' : 'DRAW';
+                const isConfirming = pendingDeleteId === item.id;
 
                 return `
-                    <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 relative overflow-hidden">
-                        <div class="absolute top-0 left-0 w-1.5 h-full ${leftBarColor}"></div>
-                        
-                        <div class="flex justify-between items-center mb-3 pl-1">
+                    <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 space-y-3">
+                        <div class="flex items-center justify-between gap-2">
                             <div class="flex items-center gap-2 flex-wrap">
-                                ${resultBadge}
-                                <span class="text-xs font-bold text-navy-800 bg-gray-100 px-2.5 py-0.5 rounded-md">${safeType}</span>
-                                <span class="text-xs font-medium text-gray-400">${formattedDate}</span>
+                                <span class="text-xs font-bold text-gray-500">${escapeHTML(item.date)}</span>
+                                <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-navy-900/5 text-navy-900">${escapeHTML(item.matchType)}</span>
                             </div>
-                            <div>
-                                ${deleteBtnHtml}
+                            <span class="text-[11px] font-black px-2.5 py-0.5 rounded-full border ${badgeClass}">${badgeText}</span>
+                        </div>
+
+                        <div class="bg-gray-50 rounded-xl p-3 flex items-center justify-between gap-2">
+                            <div class="flex-1 text-center">
+                                <p class="text-xs font-bold text-navy-900 truncate">${escapeHTML(appSettings.teamName)}</p>
+                                <p class="text-2xl font-black text-navy-900">${item.myTotal}</p>
+                                <p class="text-[10px] text-gray-400">(${item.myFirst} - ${item.mySecond})</p>
+                            </div>
+                            <span class="text-xs font-black text-gray-300 italic">VS</span>
+                            <div class="flex-1 text-center">
+                                <p class="text-xs font-bold text-gray-700 truncate">${escapeHTML(item.opponent)}</p>
+                                <p class="text-2xl font-black text-gray-800">${item.oppTotal}</p>
+                                <p class="text-[10px] text-gray-400">(${item.oppFirst} - ${item.oppSecond})</p>
                             </div>
                         </div>
 
-                        <div class="flex justify-between items-center text-center py-1 pl-1">
-                            <div class="w-1/3 px-1">
-                                <p class="text-sm font-bold text-navy-900 truncate">${myTeamName}</p>
-                            </div>
-                            <div class="w-1/3 flex flex-col items-center">
-                                <div class="text-3xl font-black text-navy-900 flex gap-1 sm:gap-2 items-center tracking-tight">
-                                    <span class="${myScoreColor}">${match.myTotal}</span>
-                                    <span class="text-gray-300 text-xl">-</span>
-                                    <span>${match.oppTotal}</span>
-                                </div>
-                            </div>
-                            <div class="w-1/3 px-1">
-                                <p class="text-sm font-bold text-gray-700 truncate">${safeOpponent}</p>
-                            </div>
-                        </div>
+                        ${item.memo ? `<p class="text-xs text-gray-600 bg-orange-50/40 border border-orange-100 rounded-xl p-2.5 leading-relaxed">${escapeHTML(item.memo)}</p>` : ''}
 
-                        <div class="mt-3 pt-2.5 border-t border-gray-100 flex justify-center gap-6 text-xs text-gray-500 font-medium pl-1">
-                            <div>前半 <span class="font-bold text-gray-800 ml-1">${match.myFirst} - ${match.oppFirst}</span></div>
-                            <div>後半 <span class="font-bold text-gray-800 ml-1">${match.mySecond} - ${match.oppSecond}</span></div>
+                        <div class="flex justify-end pt-1">
+                            <button type="button" onclick="deleteMatchRecord('${escapeHTML(item.id)}')" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-all ${isConfirming ? 'bg-rose-600 text-white shadow-xs' : 'text-gray-400 hover:text-rose-500 hover:bg-rose-50'}">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                ${isConfirming ? '本当に削除しますか？（再タップ）' : '削除'}
+                            </button>
                         </div>
-
-                        ${safeMemo ? `
-                            <div class="mt-3 bg-gray-50 rounded-xl p-2.5 text-xs text-gray-600 leading-relaxed flex items-start gap-2 ml-1">
-                                <i data-lucide="message-square" class="w-3.5 h-3.5 text-orange-500 shrink-0 mt-0.5"></i>
-                                <p class="whitespace-pre-wrap break-words">${safeMemo}</p>
-                            </div>
-                        ` : ''}
                     </div>
                 `;
             }).join('');
 
-            lucide.createIcons();
+            if (typeof lucide !== 'undefined') lucide.createIcons();
         }
 
-        let deleteResetTimer = null;
-        function requestDeleteMatch(id) {
-            pendingDeleteId = id;
-            renderMatchList();
-            if (deleteResetTimer) clearTimeout(deleteResetTimer);
-            deleteResetTimer = setTimeout(() => {
-                pendingDeleteId = null;
-                renderMatchList();
-            }, 3500);
-        }
+        // ==========================================
+        // フォーム送信イベント (async)
+        // ==========================================
+        function setupFormHandlers() {
+            const scoreForm = document.getElementById('score-form');
+            if (scoreForm) {
+                scoreForm.addEventListener('submit', async function (e) {
+                    e.preventDefault();
 
-        async function confirmDeleteMatch(id) {
-            if (deleteResetTimer) clearTimeout(deleteResetTimer);
-            pendingDeleteId = null;
-            const success = await deleteMatchFromCloud(id);
-            if (success) {
-                showToast('試合結果を削除しました');
+                    const dateVal = document.getElementById('match-date').value;
+                    const matchTypeVal = document.getElementById('match-type').value.trim();
+                    const opponentVal = document.getElementById('opponent-name').value.trim();
+                    const myFirst = parseInt(document.getElementById('my-first').value, 10) || 0;
+                    const mySecond = parseInt(document.getElementById('my-second').value, 10) || 0;
+                    const oppFirst = parseInt(document.getElementById('opp-first').value, 10) || 0;
+                    const oppSecond = parseInt(document.getElementById('opp-second').value, 10) || 0;
+                    const memoVal = document.getElementById('match-memo').value.trim();
+
+                    if (!dateVal || !matchTypeVal || !opponentVal) {
+                        showToast('必須項目を入力してください');
+                        return;
+                    }
+
+                    const now = Date.now();
+                    const newRecord = {
+                        id: `match_${now}_${Math.random().toString(36).slice(2, 7)}`,
+                        date: dateVal,
+                        matchType: matchTypeVal,
+                        opponent: opponentVal,
+                        myFirst,
+                        mySecond,
+                        myTotal: myFirst + mySecond,
+                        oppFirst,
+                        oppSecond,
+                        oppTotal: oppFirst + oppSecond,
+                        memo: memoVal,
+                        createdAt: now,
+                        createdBy: currentUserId || 'anonymous'
+                    };
+
+                    const success = await saveMatchToCloud(newRecord);
+                    if (!success) return;
+
+                    lastSeenMatchTime = now;
+                    const badge = document.getElementById('unread-badge');
+                    if (badge) badge.classList.add('hidden');
+                    await savePrivateSettingsToCloud({ lastSeenMatchTime });
+
+                    document.getElementById('match-type').value = '';
+                    document.getElementById('opponent-name').value = '';
+                    document.getElementById('my-first').value = '';
+                    document.getElementById('my-second').value = '';
+                    document.getElementById('opp-first').value = '';
+                    document.getElementById('opp-second').value = '';
+                    document.getElementById('match-memo').value = '';
+                    document.getElementById('my-total-display').textContent = '0';
+                    document.getElementById('opp-total-display').textContent = '0';
+                    document.getElementById('form-opp-team-label').textContent = '相手チーム';
+                    const previewEl = document.getElementById('live-result-preview');
+                    if (previewEl) {
+                        previewEl.textContent = 'DRAW';
+                        previewEl.className = 'px-2 py-0.5 rounded bg-white/10 text-gray-200';
+                    }
+
+                    showToast('試合結果を登録しました！');
+                });
+            }
+
+            const settingsForm = document.getElementById('settings-form');
+            if (settingsForm) {
+                settingsForm.addEventListener('submit', async function (e) {
+                    e.preventDefault();
+
+                    const scheduleUrl = document.getElementById('setting-url-schedule').value.trim();
+                    const tacticsUrl = document.getElementById('setting-url-tactics').value.trim();
+
+                    const newUrls = {
+                        schedule: scheduleUrl,
+                        tactics: tacticsUrl
+                    };
+
+                    const success = await saveSharedSettingsToCloud(newUrls);
+                    if (success) {
+                        appSettings.urls = newUrls;
+                        applySettingsToUI();
+                        showToast('設定を保存しました');
+                    }
+                });
             }
         }
 
-        document.getElementById('settings-form').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const newSettings = {
-                urls: {
-                    schedule: document.getElementById('setting-url-schedule').value.trim(),
-                    tactics: document.getElementById('setting-url-tactics').value.trim()
-                }
-            };
-            await saveSettingsToCloud(newSettings);
-            showToast('ショートカット設定をチームに共有しました');
-            switchTab('home');
-        });
-
+        // グローバルスコープへの公開（HTMLのonclick等から呼び出すため）
         window.switchTab = switchTab;
         window.openScoreView = openScoreView;
+        window.closeNotificationBar = closeNotificationBar;
         window.handleExternalLink = handleExternalLink;
         window.applyQuickDate = applyQuickDate;
         window.shiftMatchDate = shiftMatchDate;
@@ -1321,10 +1331,28 @@
         window.handleBgColorInput = handleBgColorInput;
         window.selectPresetBgColor = selectPresetBgColor;
         window.resetBgColor = resetBgColor;
-        window.requestDeleteMatch = requestDeleteMatch;
-        window.confirmDeleteMatch = confirmDeleteMatch;
         window.copyUserId = copyUserId;
-        window.closeNotificationBar = closeNotificationBar;
+        window.deleteMatchRecord = deleteMatchRecord;
+
+        // アプリ起動処理
+        function bootstrapApp() {
+            if (typeof lucide !== 'undefined') {
+                lucide.createIcons();
+            }
+
+            applyQuickDate('today');
+            applySettingsToUI();
+            setupScoreLiveCalculation();
+            setupFormHandlers();
+            renderMatchList();
+            initCloudSync();
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', bootstrapApp);
+        } else {
+            bootstrapApp();
+        }
     </script>
 </body>
 </html>
