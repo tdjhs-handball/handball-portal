@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Handball Club Portal</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        navy: {
+                            700: '#274975',
+                            800: '#1e3a5f',
+                            900: '#112240',
+                        },
+                        orange: {
+                            500: '#f97316',
+                            600: '#ea580c',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans JP', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=Noto+Sans+JP:wght@400;600;700;900&family=Zen+Kaku+Gothic+New:wght@700;900&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans JP', sans-serif;
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+        .font-slogan-sub {
+            font-family: 'Zen Kaku Gothic New', 'Noto Sans JP', sans-serif;
+        }
+        ::-webkit-scrollbar {
+            display: none;
+        }
+        * {
+            -webkit-tap-highlight-color: transparent;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+        /* カレンダーピッカーを全体に広げてタップ判定を確実にする魔法のCSS */
+        .full-clickable-date::-webkit-calendar-picker-indicator {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 min-h-screen pb-24">
+
+    <!-- トースト通知 (alert()の代替) -->
+    <div id="toast-container" class="fixed top-20 left-1/2 transform -translate-x-1/2 z-50 pointer-events-none transition-all duration-300 opacity-0 -translate-y-2 w-11/12 max-w-sm">
+        <div id="toast-message" class="bg-navy-900 text-white text-sm font-bold px-4 py-3 rounded-xl shadow-xl border border-navy-700 flex items-center justify-center gap-2 text-center">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-orange-500 shrink-0"></i>
+            <span id="toast-text">保存しました</span>
+        </div>
+    </div>
+
+    <!-- ヘッダー -->
+    <header class="bg-navy-900 text-white p-4 sticky top-0 z-40 shadow-md flex justify-between items-center">
+        <div class="cursor-pointer" onclick="switchTab('home')">
+            <div>
+                <h1 id="header-team-name" class="text-lg font-bold leading-tight tracking-wider">TODA</h1>
+                <p class="text-xs text-gray-300 tracking-wider">HANDBALL CLUB</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-2">
+            <div id="sync-status-badge" class="flex items-center gap-1.5 bg-navy-800 border border-navy-700 px-2.5 py-1 rounded-full text-[11px] font-bold text-gray-300 ml-1">
+                <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                <span id="sync-status-text" class="hidden sm:inline">接続中...</span>
+            </div>
+            <button onclick="switchTab('settings')" class="text-gray-300 hover:text-orange-500 transition-colors p-2 rounded-full active:scale-95" aria-label="設定を開く">
+                <i data-lucide="sliders-horizontal" class="w-5 h-5"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- メインコンテンツ -->
+    <main class="max-w-2xl mx-auto p-4 relative">
+        
+        <!-- 1. ホーム画面 (Home View) -->
+        <div id="home-view" class="space-y-6 animate-fade-in">
+            <!-- キャッチコピー（スローガン）セクション -->
+            <section class="relative bg-gradient-to-br from-navy-900 via-navy-800 to-navy-900 rounded-2xl p-6 sm:p-8 overflow-hidden shadow-lg border border-navy-700 flex items-center justify-center min-h-[160px]">
+                <div class="absolute -right-10 -top-10 w-40 h-40 bg-orange-500 rounded-full mix-blend-screen filter blur-3xl opacity-20"></div>
+                <div class="absolute -left-10 -bottom-10 w-40 h-40 bg-blue-500 rounded-full mix-blend-screen filter blur-3xl opacity-20"></div>
+
+                <!-- テキストコンテンツ -->
+                <div class="relative z-10 text-center space-y-3 px-2 w-full">
+                    <p class="text-orange-400 font-bold text-[11px] tracking-[0.25em] uppercase">Team Slogan</p>
+                    <h2 id="display-slogan-main" class="text-white text-4xl sm:text-5xl font-black tracking-wider italic drop-shadow-[0_4px_12px_rgba(0,0,0,0.45)]">
+                        堅守攻勢
+                    </h2>
+                    <div class="flex items-center justify-center gap-2.5 sm:gap-3.5 pt-2">
+                        <!-- 左側のスピードライン装飾 -->
+                        <div class="flex items-center gap-1 opacity-90">
+                            <span class="w-1 h-3.5 bg-orange-500/40 transform -skew-x-12 rounded-xs"></span>
+                            <span class="w-1.5 h-4 bg-orange-500 transform -skew-x-12 rounded-xs"></span>
+                        </div>
+
+                        <!-- エンブレム風サブタイトルプレート -->
+                        <div class="relative">
+                            <!-- 背面のずらしアクセント（立体感） -->
+                            <div class="absolute inset-0 transform -skew-x-12 translate-x-1 translate-y-1 bg-orange-500 rounded-sm"></div>
+                            <!-- メインプレート -->
+                            <div class="relative transform -skew-x-12 bg-gradient-to-r from-navy-900 via-navy-800 to-navy-900 px-5 sm:px-7 py-1.5 sm:py-2 border border-orange-400/80 rounded-sm shadow-lg overflow-hidden">
+                                <!-- 上部の光沢ハイライト -->
+                                <div class="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-white/60 to-transparent"></div>
+                                <p id="display-slogan-sub" class="font-slogan-sub transform skew-x-6 italic text-white text-sm sm:text-base font-black tracking-[0.22em] drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">
+                                    全員で全力練習
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- 右側のスピードライン装飾 -->
+                        <div class="flex items-center gap-1 opacity-90">
+                            <span class="w-1.5 h-4 bg-orange-500 transform -skew-x-12 rounded-xs"></span>
+                            <span class="w-1 h-3.5 bg-orange-500/40 transform -skew-x-12 rounded-xs"></span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- リンク集 (ハブセクション) -->
+            <section>
+                <h2 class="text-sm font-bold text-navy-800 mb-3 flex items-center gap-2 bg-adaptive-text transition-colors">
+                    <i data-lucide="layout-grid" class="w-4 h-4 text-orange-500"></i>
+                    ショートカットツール
+                </h2>
+                <div class="grid grid-cols-2 gap-4">
+                    <!-- 1. 試合スコア (メイン機能として大きく強調) -->
+                    <button id="link-scores" onclick="openScoreView()" class="col-span-2 bg-white/80 backdrop-blur-md p-5 rounded-2xl shadow-sm border border-white/60 flex flex-col items-center justify-center gap-3 hover:shadow-md hover:border-orange-200 transition-all active:scale-95 relative group">
+                        <span id="score-count-badge" class="hidden absolute top-3 right-3 bg-orange-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">0</span>
+                        <div class="bg-orange-50 text-orange-600 p-4 rounded-full group-hover:bg-orange-100 transition-colors shadow-xs">
+                            <i data-lucide="trophy" class="w-7 h-7"></i>
+                        </div>
+                        <span class="text-sm font-bold text-gray-700">試合スコア</span>
+                    </button>
+
+                    <!-- 2. スケジュール -->
+                    <a id="btn-schedule" href="#" onclick="handleExternalLink(event, 'schedule', 'スケジュール')" class="bg-white/80 backdrop-blur-md p-5 rounded-2xl shadow-sm border border-white/60 flex flex-col items-center justify-center gap-3 hover:shadow-md hover:border-orange-200 transition-all active:scale-95 relative group">
+                        <span id="badge-schedule" class="hidden absolute top-3 right-3 w-2 h-2 rounded-full bg-green-500" title="URL設定済み"></span>
+                        <div class="bg-blue-50 text-navy-800 p-4 rounded-full group-hover:bg-blue-100 transition-colors shadow-xs">
+                            <i data-lucide="calendar-days" class="w-7 h-7"></i>
+                        </div>
+                        <span class="text-sm font-bold text-gray-700">スケジュール</span>
+                    </a>
+
+                    <!-- 3. 作戦ボード -->
+                    <a id="btn-tactics" href="#" onclick="handleExternalLink(event, 'tactics', '作戦ボード')" class="bg-white/80 backdrop-blur-md p-5 rounded-2xl shadow-sm border border-white/60 flex flex-col items-center justify-center gap-3 hover:shadow-md hover:border-orange-200 transition-all active:scale-95 relative group">
+                        <span id="badge-tactics" class="hidden absolute top-3 right-3 w-2 h-2 rounded-full bg-green-500" title="URL設定済み"></span>
+                        <div class="bg-purple-50 text-purple-600 p-4 rounded-full group-hover:bg-purple-100 transition-colors shadow-xs">
+                            <i data-lucide="clipboard-list" class="w-7 h-7"></i>
+                        </div>
+                        <span class="text-sm font-bold text-gray-700">作戦ボード</span>
+                    </a>
+                </div>
+            </section>
+        </div>
+
+        <!-- 2. 試合スコア入力＆一覧画面 (Score View) -->
+        <div id="score-view" class="hidden space-y-6 pb-6 animate-fade-in">
+            <!-- ナビゲーションヘッダー -->
+            <div id="score-sticky-header" class="flex items-center justify-between sticky top-[72px] z-30 bg-gray-50/95 backdrop-blur-sm py-3 -mx-4 px-4 shadow-sm border-b border-gray-200/50 transition-colors">
+                <button onclick="switchTab('home')" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white text-navy-900 text-xs font-bold rounded-xl shadow-sm border border-gray-200 hover:bg-gray-50 active:scale-95 transition-all">
+                    <i data-lucide="arrow-left" class="w-4 h-4 text-orange-500"></i>
+                    ホームに戻る
+                </button>
+                <h2 class="text-base font-bold text-navy-900 bg-adaptive-text transition-colors">試合スコア記録</h2>
+            </div>
+
+            <!-- 試合結果入力フォーム -->
+            <form id="score-form" class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 space-y-4">
+                <div class="flex items-center gap-2 border-b border-gray-100 pb-3">
+                    <div class="w-7 h-7 rounded-lg bg-orange-100 text-orange-600 flex items-center justify-center">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                    </div>
+                    <h3 class="text-sm font-bold text-navy-900">新しい試合結果を登録</h3>
+                </div>
+
+                <!-- 試合日（かんたん入力UI） -->
+                <div class="bg-gray-50 rounded-2xl p-3.5 border border-gray-200/80 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <label for="match-date" class="block text-xs font-bold text-gray-700">試合日 <span class="text-orange-500">*</span></label>
+                        <span class="text-[11px] text-gray-400">ボタン選択または日付タップで変更</span>
+                    </div>
+
+                    <!-- ワンタップ日付ショートカット (画面サイズに合わせて自動折り返し) -->
+                    <div class="flex flex-wrap gap-1.5">
+                        <button type="button" data-quick="today" onclick="applyQuickDate('today')" class="quick-date-btn flex-grow sm:flex-1 py-2 px-2 rounded-lg text-[11px] font-bold border transition-all active:scale-95 text-center">
+                            今日
+                        </button>
+                        <button type="button" data-quick="yesterday" onclick="applyQuickDate('yesterday')" class="quick-date-btn flex-grow sm:flex-1 py-2 px-2 rounded-lg text-[11px] font-bold border transition-all active:scale-95 text-center">
+                            昨日
+                        </button>
+                        <button type="button" data-quick="twoDaysAgo" onclick="applyQuickDate('twoDaysAgo')" class="quick-date-btn flex-grow sm:flex-1 py-2 px-2 rounded-lg text-[11px] font-bold border transition-all active:scale-95 text-center">
+                            一昨日
+                        </button>
+                        <button type="button" data-quick="lastSat" onclick="applyQuickDate('lastSat')" class="quick-date-btn flex-grow sm:flex-1 py-2 px-2 rounded-lg text-[11px] font-bold border transition-all active:scale-95 text-center">
+                            直近の土曜
+                        </button>
+                        <button type="button" data-quick="lastSun" onclick="applyQuickDate('lastSun')" class="quick-date-btn flex-grow sm:flex-1 py-2 px-2 rounded-lg text-[11px] font-bold border transition-all active:scale-95 text-center">
+                            直近の日曜
+                        </button>
+                    </div>
+
+                    <!-- 前日・日付表示（カレンダー起動）・翌日 -->
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="shiftMatchDate(-1)" class="px-3 py-3 bg-white border border-gray-200 rounded-xl text-xs font-bold text-navy-900 hover:bg-gray-100 active:scale-95 transition-all shrink-0 shadow-xs">
+                            &lt; 前日
+                        </button>
+
+                        <!-- JavaScriptのonclickを削除し、純粋なHTML/CSSの重なり判定のみでカレンダーを呼び出します -->
+                        <div class="relative flex-1 bg-white border border-gray-200 rounded-xl py-2.5 px-3 flex items-center justify-center gap-2 shadow-xs hover:border-orange-400 transition-colors cursor-pointer">
+                            <i data-lucide="calendar" class="w-4 h-4 text-orange-500 shrink-0 pointer-events-none"></i>
+                            <span id="match-date-display" class="text-sm font-black text-navy-900 tracking-tight pointer-events-none">2026年12月9日</span>
+                            <span id="match-date-weekday" class="text-xs font-bold px-1.5 py-0.5 rounded bg-orange-50 text-orange-600 pointer-events-none">(水)</span>
+                            
+                            <!-- input要素に full-clickable-date クラスを追加 -->
+                            <input type="date" id="match-date" required onchange="updateMatchDateUI()" class="full-clickable-date absolute inset-0 w-full h-full opacity-0 cursor-pointer z-20" aria-label="試合日を選択">
+                        </div>
+
+                        <button type="button" onclick="shiftMatchDate(1)" class="px-3 py-3 bg-white border border-gray-200 rounded-xl text-xs font-bold text-navy-900 hover:bg-gray-100 active:scale-95 transition-all shrink-0 shadow-xs">
+                            翌日 &gt;
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 試合種別 & 対戦相手 -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="match-type" class="block text-xs font-bold text-gray-600 mb-1">試合種別・大会名 <span class="text-orange-500">*</span></label>
+                        <input type="text" id="match-type" placeholder="例：練習試合、新人戦、IH予選" required class="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium text-gray-800 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-all">
+                    </div>
+                    <div>
+                        <label for="opponent-name" class="block text-xs font-bold text-gray-600 mb-1">対戦相手（相手チーム名） <span class="text-orange-500">*</span></label>
+                        <input type="text" id="opponent-name" placeholder="例：〇〇高校、△△クラブ" required class="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium text-gray-800 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-all">
+                    </div>
+                </div>
+
+                <!-- スコア入力ボックス (前半・後半・合計自動計算) -->
+                <div class="bg-navy-900 rounded-2xl p-4 text-white space-y-3">
+                    <div class="flex items-center justify-between text-xs text-gray-300 font-bold px-1">
+                        <span>スコア入力（半角数字）</span>
+                        <span id="live-result-preview" class="px-2 py-0.5 rounded bg-white/10 text-gray-200">DRAW</span>
+                    </div>
+
+                    <!-- スマホでは縦並び、広い画面では横並びに自動調整 -->
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-4 text-center">
+                        <!-- 自チーム -->
+                        <div class="flex-1 bg-navy-800/80 rounded-xl p-3 border border-navy-700 space-y-2">
+                            <p id="form-my-team-label" class="text-xs font-bold text-orange-400 truncate">戸田中</p>
+                            <div class="text-3xl font-black text-white tracking-tight" id="my-total-display">0</div>
+                            <div class="grid grid-cols-2 gap-1.5 pt-1">
+                                <div>
+                                    <label for="my-first" class="block text-[10px] text-gray-400 mb-0.5">前半</label>
+                                    <input type="number" id="my-first" min="0" max="99" placeholder="0" class="w-full text-center py-2 sm:py-1.5 bg-navy-900 border border-navy-700 rounded-lg text-sm font-bold text-white focus:outline-none focus:border-orange-500">
+                                </div>
+                                <div>
+                                    <label for="my-second" class="block text-[10px] text-gray-400 mb-0.5">後半</label>
+                                    <input type="number" id="my-second" min="0" max="99" placeholder="0" class="w-full text-center py-2 sm:py-1.5 bg-navy-900 border border-navy-700 rounded-lg text-sm font-bold text-white focus:outline-none focus:border-orange-500">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- VS -->
+                        <div class="flex justify-center items-center py-1 sm:py-0">
+                            <span class="text-xs font-black text-gray-400 italic bg-navy-900 px-3 sm:px-0">VS</span>
+                        </div>
+
+                        <!-- 相手チーム -->
+                        <div class="flex-1 bg-navy-800/80 rounded-xl p-3 border border-navy-700 space-y-2">
+                            <p id="form-opp-team-label" class="text-xs font-bold text-gray-300 truncate">相手チーム</p>
+                            <div class="text-3xl font-black text-white tracking-tight" id="opp-total-display">0</div>
+                            <div class="grid grid-cols-2 gap-1.5 pt-1">
+                                <div>
+                                    <label for="opp-first" class="block text-[10px] text-gray-400 mb-0.5">前半</label>
+                                    <input type="number" id="opp-first" min="0" max="99" placeholder="0" class="w-full text-center py-2 sm:py-1.5 bg-navy-900 border border-navy-700 rounded-lg text-sm font-bold text-white focus:outline-none focus:border-orange-500">
+                                </div>
+                                <div>
+                                    <label for="opp-second" class="block text-[10px] text-gray-400 mb-0.5">後半</label>
+                                    <input type="number" id="opp-second" min="0" max="99" placeholder="0" class="w-full text-center py-2 sm:py-1.5 bg-navy-900 border border-navy-700 rounded-lg text-sm font-bold text-white focus:outline-none focus:border-orange-500">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 試合メモ・振り返り -->
+                <div>
+                    <label for="match-memo" class="block text-xs font-bold text-gray-600 mb-1">試合メモ・振り返り（任意）</label>
+                    <textarea id="match-memo" rows="2" placeholder="速攻からの得点率が高かった。ディフェンスの連携が課題。" class="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-all"></textarea>
+                </div>
+
+                <!-- 登録ボタン -->
+                <button type="submit" class="w-full py-3.5 bg-orange-500 hover:bg-orange-600 text-white font-bold text-sm rounded-xl shadow-md shadow-orange-500/20 flex items-center justify-center gap-2 transition-all active:scale-98">
+                    <i data-lucide="save" class="w-4 h-4"></i>
+                    試合結果を登録する
+                </button>
+            </form>
+
+            <!-- 登録済みの試合結果一覧 -->
+            <section class="space-y-3">
+                <div class="flex items-center justify-between px-1">
+                    <h3 class="text-sm font-bold text-navy-900 flex items-center gap-2 bg-adaptive-text transition-colors">
+                        <i data-lucide="history" class="w-4 h-4 text-orange-500"></i>
+                        登録済みの試合結果一覧
+                    </h3>
+                    <span id="match-list-count" class="text-xs font-bold text-gray-400 bg-adaptive-text transition-colors">0件</span>
+                </div>
+
+                <!-- スコアカードリストコンテナ -->
+                <div id="match-list-container" class="space-y-3">
+                    <!-- JSで動的に描画 -->
+                </div>
+            </section>
+        </div>
+
+        <!-- 3. 設定画面 (Settings View) -->
+        <div id="settings-view" class="hidden space-y-6 pb-6 animate-fade-in">
+            <!-- ナビゲーションヘッダー -->
+            <div id="settings-sticky-header" class="flex items-center justify-between sticky top-[72px] z-30 bg-gray-50/95 backdrop-blur-sm py-3 -mx-4 px-4 shadow-sm border-b border-gray-200/50 transition-colors">
+                <button onclick="switchTab('home')" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white text-navy-900 text-xs font-bold rounded-xl shadow-sm border border-gray-200 hover:bg-gray-50 active:scale-95 transition-all">
+                    <i data-lucide="arrow-left" class="w-4 h-4 text-orange-500"></i>
+                    ホームに戻る
+                </button>
+                <h2 class="text-base font-bold text-navy-900 bg-adaptive-text transition-colors">ポータル設定</h2>
+            </div>
+            
+            <form id="settings-form" class="space-y-4">
+                <!-- 背景色カスタマイズ設定 -->
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 space-y-4">
+                    <div class="flex items-center justify-between border-b border-gray-100 pb-2">
+                        <h3 class="text-sm font-bold text-navy-900 flex items-center gap-1.5">
+                            <i data-lucide="palette" class="w-4 h-4 text-orange-500"></i>
+                            アプリ全体の背景色
+                        </h3>
+                        <button type="button" onclick="resetBgColor()" class="text-xs font-bold text-gray-500 hover:text-orange-600 transition-colors">
+                            初期色に戻す
+                        </button>
+                    </div>
+
+                    <!-- カラーピッカー自由選択 (目立たせるようにデザイン変更) -->
+                    <div class="flex items-center justify-between gap-3 bg-orange-50/50 p-4 rounded-xl border border-orange-200 shadow-sm relative overflow-hidden">
+                        <div class="relative z-10">
+                            <label for="setting-bg-color" class="block text-sm font-bold text-navy-900 mb-0.5 flex items-center gap-1.5">
+                                <i data-lucide="paint-bucket" class="w-4 h-4 text-orange-500"></i>
+                                好きな色を1つ自由に作る
+                            </label>
+                            <span class="text-[10px] text-gray-600">現在の色コード: <span id="bg-color-code" class="font-mono font-bold text-orange-600 uppercase">#F9FAFB</span></span>
+                        </div>
+                        <label class="relative z-10 inline-flex items-center cursor-pointer group">
+                            <input type="color" id="setting-bg-color" value="#f9fafb" oninput="handleBgColorInput(this.value)" onchange="handleBgColorInput(this.value)" class="w-14 h-12 p-0.5 bg-white border border-gray-300 rounded-lg cursor-pointer shadow-sm group-hover:scale-105 transition-transform">
+                        </label>
+                    </div>
+
+                    <!-- おすすめプリセットカラー -->
+                    <div>
+                        <p class="text-xs font-bold text-gray-600 mb-2">おすすめカラー（タップでプレビュー）</p>
+                        <div class="grid grid-cols-4 sm:grid-cols-8 gap-2.5">
+                            <button type="button" onclick="selectPresetBgColor('#f9fafb')" class="bg-preset-btn flex flex-col items-center gap-1 group" title="標準グレー">
+                                <span class="w-9 h-9 rounded-full border-2 border-gray-300 shadow-xs group-hover:scale-105 transition-transform" style="background-color: #f9fafb;"></span>
+                                <span class="text-[10px] font-bold text-gray-500">標準</span>
+                            </button>
+                            <button type="button" onclick="selectPresetBgColor('#ffffff')" class="bg-preset-btn flex flex-col items-center gap-1 group" title="ホワイト">
+                                <span class="w-9 h-9 rounded-full border-2 border-gray-300 shadow-xs group-hover:scale-105 transition-transform" style="background-color: #ffffff;"></span>
+                                <span class="text-[10px] font-bold text-gray-500">白</span>
+                            </button>
+                            <button type="button" onclick="selectPresetBgColor('#eff6ff')" class="bg-preset-btn flex flex-col items-center gap-1 group" title="アイスブルー">
+                                <span class="w-9 h-9 rounded-full border-2 border-blue-200 shadow-xs group-hover:scale-105 transition-transform" style="background-color: #eff6ff;"></span>
+                                <span class="text-[10px] font-bold text-gray-500">水色</span>
+                            </button>
+                            <button type="button" onclick="selectPresetBgColor('#fff7ed')" class="bg-preset-btn flex flex-col items-center gap-1 group" title="ウォームオレンジ">
+                                <span class="w-9 h-9 rounded-full border-2 border-orange-200 shadow-xs group-hover:scale-105 transition-transform" style="background-color: #fff7ed;"></span>
+                                <span class="text-[10px] font-bold text-gray-500">橙</span>
+                            </button>
+                            <button type="button" onclick="selectPresetBgColor('#f0fdf4')" class="bg-preset-btn flex flex-col items-center gap-1 group" title="ミントグリーン">
+                                <span class="w-9 h-9 rounded-full border-2 border-green-200 shadow-xs group-hover:scale-105 transition-transform" style="background-color: #f0fdf4;"></span>
+                                <span class="text-[10px] font-bold text-gray-500">緑</span>
+                            </button>
+                            <button type="button" onclick="selectPresetBgColor('#fefce8')" class="bg-preset-btn flex flex-col items-center gap-1 group" title="クリームイエロー">
+                                <span class="w-9 h-9 rounded-full border-2 border-yellow-200 shadow-xs group-hover:scale-105 transition-transform" style="background-color: #fefce8;"></span>
+                                <span class="text-[10px] font-bold text-gray-500">黄</span>
+                            </button>
+                            <button type="button" onclick="selectPresetBgColor('#fdf2f8')" class="bg-preset-btn flex flex-col items-center gap-1 group" title="ライトピンク">
+                                <span class="w-9 h-9 rounded-full border-2 border-pink-200 shadow-xs group-hover:scale-105 transition-transform" style="background-color: #fdf2f8;"></span>
+                                <span class="text-[10px] font-bold text-gray-500">桃</span>
+                            </button>
+                            <button type="button" onclick="selectPresetBgColor('#0f172a')" class="bg-preset-btn flex flex-col items-center gap-1 group" title="ダークネイビー">
+                                <span class="w-9 h-9 rounded-full border-2 border-slate-600 shadow-xs group-hover:scale-105 transition-transform" style="background-color: #0f172a;"></span>
+                                <span class="text-[10px] font-bold text-gray-500">濃紺</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 space-y-4">
+                    <h3 class="text-sm font-bold text-navy-900 border-b border-gray-100 pb-2">ショートカットURL設定</h3>
+                    <div>
+                        <label for="setting-url-schedule" class="block text-xs font-bold text-gray-600 mb-1">スケジュールのURL</label>
+                        <input type="url" id="setting-url-schedule" placeholder="https://..." class="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-orange-500">
+                    </div>
+                    <div>
+                        <label for="setting-url-tactics" class="block text-xs font-bold text-gray-600 mb-1">作戦ボードのURL</label>
+                        <input type="url" id="setting-url-tactics" placeholder="https://..." class="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-orange-500">
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full py-3.5 bg-navy-900 hover:bg-navy-800 text-white font-bold text-sm rounded-xl shadow-md flex items-center justify-center gap-2 transition-all active:scale-95">
+                    <i data-lucide="save" class="w-4 h-4"></i>
+                    設定を保存する
+                </button>
+
+                <!-- クラウド同期ステータス表示 -->
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 space-y-3">
+                    <div class="flex items-center justify-between border-b border-gray-100 pb-2">
+                        <h3 class="text-sm font-bold text-navy-900 flex items-center gap-1.5">
+                            <i data-lucide="cloud" class="w-4 h-4 text-orange-500"></i>
+                            チーム共有・同期情報
+                        </h3>
+                        <span id="settings-sync-label" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-600">接続待機中</span>
+                    </div>
+                    <p class="text-xs text-gray-500 leading-relaxed">
+                        登録された試合スコアや設定はクラウド経由でリアルタイムに同期され、チームメンバー全員で共有されます。
+                    </p>
+                    <div class="bg-gray-50 rounded-xl p-3 border border-gray-200/80 space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-bold text-gray-500">あなたの端末ID（ユーザーID）</span>
+                            <button type="button" onclick="copyUserId()" class="text-[11px] font-bold text-orange-600 hover:text-orange-700 flex items-center gap-1 active:scale-95">
+                                <i data-lucide="copy" class="w-3 h-3"></i>
+                                コピー
+                            </button>
+                        </div>
+                        <p id="display-user-id" class="text-xs font-mono text-navy-900 break-all select-all">認証中...</p>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+    </main>
+
+    <!-- ボトムナビゲーション -->
+    <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 pb-safe z-50 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)]">
+        <div class="flex justify-around items-center h-16 max-w-2xl mx-auto px-2">
+            <button onclick="switchTab('home')" class="flex flex-col items-center justify-center w-full h-full text-orange-500 active:scale-95 transition-transform" id="nav-home">
+                <i data-lucide="home" class="w-6 h-6 mb-1"></i>
+                <span class="text-[10px] font-bold">ホーム</span>
+            </button>
+            <button onclick="switchTab('settings')" class="flex flex-col items-center justify-center w-full h-full text-gray-400 hover:text-gray-600 active:scale-95 transition-transform" id="nav-settings">
+                <i data-lucide="settings" class="w-6 h-6 mb-1"></i>
+                <span class="text-[10px] font-bold">設定</span>
+            </button>
+        </div>
+    </nav>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // ▼ ご自身のFirebaseプロジェクトを使用する場合は、null を消して設定を貼り付けてください
+        // 例: const YOUR_FIREBASE_CONFIG = { apiKey: "...", authDomain: "...", ... };
+        const YOUR_FIREBASE_CONFIG = {
+  apiKey: "AIzaSyB-ToEwvh6jUXRsF5spfws6m_AvRZjVDqk",
+  authDomain: "todahandball.firebaseapp.com",
+  projectId: "todahandball",
+  storageBucket: "todahandball.firebasestorage.app",
+  messagingSenderId: "753130027654",
+  appId: "1:753130027654:web:98b126b2360c0c1742ef07",
+  measurementId: "G-KLKRRC6G2T"
+};
+
+        // 環境変数または手動設定からクラウド設定とアプリIDを取得
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        let firebaseConfig = YOUR_FIREBASE_CONFIG;
+        
+        if (!firebaseConfig && typeof __firebase_config !== 'undefined' && __firebase_config) {
+            firebaseConfig = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+        }
+
+        let app = null;
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let currentUserId = '';
+        let bgSaveTimer = null;
+
+        const defaultSettings = {
+            teamName: '戸田中',
+            sloganMain: '堅守攻勢',
+            sloganSub: '全員で全力練習',
+            bgColor: '#f9fafb',
+            urls: {
+                schedule: 'https://tdjhs-handball.github.io/handball-calendar/',
+                tactics: ''
+            }
+        };
+
+        let appSettings = JSON.parse(JSON.stringify(defaultSettings));
+        let matchRecords = [];
+        let pendingDeleteId = null;
+
+        // --- 同期ステータス表示の更新 ---
+        function updateSyncStatusUI(status, userIdText = '') {
+            const dot = document.getElementById('sync-status-dot');
+            const text = document.getElementById('sync-status-text');
+            const settingsLabel = document.getElementById('settings-sync-label');
+            const userIdEl = document.getElementById('display-user-id');
+
+            if (userIdText && userIdEl) {
+                userIdEl.textContent = userIdText;
+            }
+
+            if (status === 'connected') {
+                if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+                if (text) text.textContent = '全員と共有中';
+                if (settingsLabel) {
+                    settingsLabel.textContent = 'オンライン同期中（全員に反映）';
+                    settingsLabel.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-600';
+                }
+            } else if (status === 'error') {
+                if (dot) dot.className = 'w-2 h-2 rounded-full bg-red-400';
+                if (text) text.textContent = '未接続';
+                if (settingsLabel) {
+                    settingsLabel.textContent = '接続エラー';
+                    settingsLabel.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-red-50 text-red-600';
+                }
+            } else {
+                if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+                if (text) text.textContent = '接続中...';
+            }
+        }
+
+        // --- ユーザーIDのコピー機能 ---
+        function copyUserId() {
+            if (!currentUserId) return;
+            const tempInput = document.createElement('textarea');
+            tempInput.value = currentUserId;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showToast('ユーザーIDをコピーしました');
+            } catch (e) {
+                showToast('コピーに失敗しました');
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        // --- Firebase 初期化＆認証（RULE 3: クエリ前に必ず認証を完了させる） ---
+        async function initCloudSync() {
+            if (!firebaseConfig) {
+                console.warn('Firebase設定が見つかりません。オフラインモードで動作します。');
+                updateSyncStatusUI('error', '設定未検出');
+                return;
+            }
+
+            try {
+                app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                // カスタムトークン優先で認証
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                // Auth状態の監視
+                onAuthStateChanged(auth, (user) => {
+                    if (user) {
+                        currentUser = user;
+                        currentUserId = user.uid;
+                        updateSyncStatusUI('connected', currentUserId);
+                        subscribeToTeamData();
+                    }
+                });
+            } catch (error) {
+                console.error('クラウド認証エラー:', error);
+                updateSyncStatusUI('error', '認証エラー');
+                showToast('クラウド接続に失敗しました');
+            }
+        }
+
+        // --- Firestore リアルタイム購読 ---
+        let unsubSettings = null;
+        let unsubPrivateSettings = null;
+        let unsubMatches = null;
+
+        function subscribeToTeamData() {
+            if (!currentUser || !db) return;
+
+            // 既存のリスナーがあれば解除 (ログイン切り替え時の重複防止)
+            if (unsubSettings) unsubSettings();
+            if (unsubPrivateSettings) unsubPrivateSettings();
+            if (unsubMatches) unsubMatches();
+
+            // 1. 共有ポータル設定の購読 (URLなどのチーム全体設定)
+            const settingsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'team_portal');
+            unsubSettings = onSnapshot(settingsDocRef, (docSnap) => {
+                if (docSnap.exists()) {
+                    const data = docSnap.data();
+                    if (data && data.urls) {
+                        appSettings.urls = data.urls;
+                        applySettingsToUI();
+                    }
+                }
+            });
+
+            // 1-2. 個人の設定の購読 (背景色などの自分専用設定)
+            const privateSettingsRef = doc(db, 'artifacts', appId, 'users', currentUserId, 'settings', 'preferences');
+            unsubPrivateSettings = onSnapshot(privateSettingsRef, (docSnap) => {
+                if (docSnap.exists()) {
+                    const data = docSnap.data();
+                    if (data && data.bgColor) {
+                        appSettings.bgColor = data.bgColor;
+                        applySettingsToUI();
+                    }
+                }
+            });
+
+            // 2. チーム共有試合スコア一覧の購読（orderBy等は使わずメモリ内でソート）
+            const matchesColRef = collection(db, 'artifacts', appId, 'public', 'data', 'matches');
+            unsubMatches = onSnapshot(matchesColRef, (snapshot) => {
+                const records = [];
+                snapshot.forEach(docItem => {
+                    records.push(docItem.data());
+                });
+                records.sort((a, b) => b.createdAt - a.createdAt);
+                matchRecords = records;
+                renderMatchList();
+            });
+        }
+
+        async function saveSettingsToCloud(settings) {
+            if (!currentUser || !db) return false;
+            try {
+                // 共有設定(URLなど)を保存
+                const settingsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'team_portal');
+                await setDoc(settingsDocRef, {
+                    urls: settings.urls,
+                    updatedBy: currentUserId,
+                    updatedAt: Date.now()
+                }, { merge: true });
+                return true;
+            } catch (error) {
+                console.error('共有設定の保存エラー:', error);
+                return false;
+            }
+        }
+
+        async function savePrivateSettingsToCloud(bgColorHex) {
+            if (!currentUser || !db) return false;
+            try {
+                // 個人設定(背景色)をユーザー専用領域に保存
+                const privateDocRef = doc(db, 'artifacts', appId, 'users', currentUserId, 'settings', 'preferences');
+                await setDoc(privateDocRef, {
+                    bgColor: bgColorHex,
+                    updatedAt: Date.now()
+                }, { merge: true });
+                return true;
+            } catch (error) {
+                console.error('個人設定の保存エラー:', error);
+                return false;
+            }
+        }
+
+        async function saveMatchToCloud(record) {
+            if (!currentUser || !db) {
+                showToast('クラウド接続待機中です。少し待ってからお試しください。');
+                return false;
+            }
+            try {
+                const matchDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'matches', record.id);
+                await setDoc(matchDocRef, {
+                    ...record,
+                    createdBy: currentUserId
+                });
+                return true;
+            } catch (error) {
+                console.error('試合結果のクラウド保存エラー:', error);
+                showToast('試合結果の保存に失敗しました');
+                return false;
+            }
+        }
+
+        async function deleteMatchFromCloud(id) {
+            if (!currentUser || !db) {
+                showToast('クラウド接続待機中です');
+                return false;
+            }
+            try {
+                const matchDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'matches', id);
+                await deleteDoc(matchDocRef);
+                return true;
+            } catch (error) {
+                console.error('試合結果の削除エラー:', error);
+                showToast('削除に失敗しました');
+                return false;
+            }
+        }
+
+        // --- 背景色変更・明るさ自動判定 ---
+        function isDarkColor(hex) {
+            const cleanHex = hex.replace('#', '');
+            if (cleanHex.length !== 6) return false;
+            const r = parseInt(cleanHex.substring(0, 2), 16);
+            const g = parseInt(cleanHex.substring(2, 4), 16);
+            const b = parseInt(cleanHex.substring(4, 6), 16);
+            const yiq = ((r * 299) + (g * 587) + (b * 114)) / 1000;
+            return yiq < 128;
+        }
+
+        function applyBackgroundColor(hex) {
+            document.body.style.backgroundColor = hex;
+
+            const cleanHex = hex.replace('#', '');
+            if (cleanHex.length === 6) {
+                const r = parseInt(cleanHex.substring(0, 2), 16);
+                const g = parseInt(cleanHex.substring(2, 4), 16);
+                const b = parseInt(cleanHex.substring(4, 6), 16);
+                const rgbaBg = `rgba(${r}, ${g}, ${b}, 0.92)`;
+                const scoreHeader = document.getElementById('score-sticky-header');
+                const settingsHeader = document.getElementById('settings-sticky-header');
+                if (scoreHeader) scoreHeader.style.backgroundColor = rgbaBg;
+                if (settingsHeader) settingsHeader.style.backgroundColor = rgbaBg;
+            }
+
+            const dark = isDarkColor(hex);
+            document.querySelectorAll('.bg-adaptive-text').forEach(el => {
+                if (dark) {
+                    el.classList.remove('text-navy-800', 'text-navy-900', 'text-gray-400');
+                    el.classList.add('text-white');
+                } else {
+                    el.classList.remove('text-white');
+                    if (el.id === 'match-list-count') {
+                        el.classList.add('text-gray-400');
+                    } else {
+                        el.classList.add('text-navy-900');
+                    }
+                }
+            });
+        }
+
+        function handleBgColorInput(hex) {
+            document.getElementById('bg-color-code').textContent = hex.toUpperCase();
+            applyBackgroundColor(hex);
+            
+            // 色を選んだ瞬間に自動でクラウド保存し、個人の領域にのみ反映
+            const updatedSettings = {
+                ...appSettings,
+                bgColor: hex
+            };
+            appSettings = updatedSettings;
+
+            if (bgSaveTimer) clearTimeout(bgSaveTimer);
+            bgSaveTimer = setTimeout(() => {
+                savePrivateSettingsToCloud(hex);
+            }, 200);
+        }
+
+        function selectPresetBgColor(hex) {
+            document.getElementById('setting-bg-color').value = hex;
+            handleBgColorInput(hex);
+        }
+
+        function resetBgColor() {
+            selectPresetBgColor(defaultSettings.bgColor);
+            showToast('背景色を初期色に戻しました');
+        }
+
+        // 初期化処理
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+
+            // 今日の日付をセット
+            const today = new Date();
+            const offset = today.getTimezoneOffset() * 60000;
+            const localISOTime = (new Date(today - offset)).toISOString().split('T')[0];
+            document.getElementById('match-date').value = localISOTime;
+            updateMatchDateUI();
+
+            applySettingsToUI();
+            setupScoreLiveCalculation();
+            initCloudSync();
+        });
+
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            const text = document.getElementById('toast-text');
+            text.textContent = message;
+            
+            container.classList.remove('opacity-0', '-translate-y-2');
+            container.classList.add('opacity-100', 'translate-y-0');
+            
+            setTimeout(() => {
+                container.classList.remove('opacity-100', 'translate-y-0');
+                container.classList.add('opacity-0', '-translate-y-2');
+            }, 3000);
+        }
+
+        // --- 日付かんたん入力 UI ---
+        function updateMatchDateUI() {
+            const dateInput = document.getElementById('match-date');
+            if (!dateInput.value) return;
+
+            const date = new Date(dateInput.value);
+            const y = date.getFullYear();
+            const m = date.getMonth() + 1;
+            const d = date.getDate();
+            const dayIdx = date.getDay();
+            const days = ['日', '月', '火', '水', '木', '金', '土'];
+            
+            document.getElementById('match-date-display').textContent = `${y}年${m}月${d}日`;
+            
+            const weekdaySpan = document.getElementById('match-date-weekday');
+            weekdaySpan.textContent = `(${days[dayIdx]})`;
+            
+            weekdaySpan.className = 'text-xs font-bold px-1.5 py-0.5 rounded pointer-events-none ';
+            if (dayIdx === 0) {
+                weekdaySpan.className += 'bg-red-50 text-red-600';
+            } else if (dayIdx === 6) {
+                weekdaySpan.className += 'bg-blue-50 text-blue-600';
+            } else {
+                weekdaySpan.className += 'bg-orange-50 text-orange-600';
+            }
+
+            updateQuickDateButtons(dateInput.value);
+        }
+
+        function shiftMatchDate(days) {
+            const dateInput = document.getElementById('match-date');
+            const current = new Date(dateInput.value || new Date());
+            current.setDate(current.getDate() + days);
+            const offset = current.getTimezoneOffset() * 60000;
+            const localISOTime = (new Date(current - offset)).toISOString().split('T')[0];
+            dateInput.value = localISOTime;
+            updateMatchDateUI();
+        }
+
+        function applyQuickDate(type) {
+            const dateInput = document.getElementById('match-date');
+            const targetDate = new Date();
+
+            if (type === 'yesterday') {
+                targetDate.setDate(targetDate.getDate() - 1);
+            } else if (type === 'twoDaysAgo') {
+                targetDate.setDate(targetDate.getDate() - 2);
+            } else if (type === 'lastSat') {
+                const day = targetDate.getDay();
+                const diff = day >= 6 ? day - 6 : day + 1;
+                targetDate.setDate(targetDate.getDate() - diff);
+            } else if (type === 'lastSun') {
+                const day = targetDate.getDay();
+                const diff = day === 0 ? 0 : day;
+                targetDate.setDate(targetDate.getDate() - diff);
+            }
+
+            const offset = targetDate.getTimezoneOffset() * 60000;
+            const localISOTime = (new Date(targetDate - offset)).toISOString().split('T')[0];
+            dateInput.value = localISOTime;
+            updateMatchDateUI();
+        }
+
+        function updateQuickDateButtons(currentDateStr) {
+            const buttons = document.querySelectorAll('.quick-date-btn');
+            buttons.forEach(btn => {
+                btn.classList.remove('bg-orange-500', 'text-white', 'border-orange-500');
+                btn.classList.add('bg-white', 'text-gray-600', 'border-gray-200');
+            });
+
+            const today = new Date();
+            const getStr = (d) => {
+                const offset = d.getTimezoneOffset() * 60000;
+                return (new Date(d - offset)).toISOString().split('T')[0];
+            };
+
+            const map = {
+                'today': getStr(today),
+                'yesterday': getStr(new Date(today.getTime() - 86400000)),
+                'twoDaysAgo': getStr(new Date(today.getTime() - 86400000 * 2))
+            };
+            
+            let lastSat = new Date();
+            const satDiff = lastSat.getDay() >= 6 ? lastSat.getDay() - 6 : lastSat.getDay() + 1;
+            lastSat.setDate(lastSat.getDate() - satDiff);
+            map['lastSat'] = getStr(lastSat);
+
+            let lastSun = new Date();
+            const sunDiff = lastSun.getDay() === 0 ? 0 : lastSun.getDay();
+            lastSun.setDate(lastSun.getDate() - sunDiff);
+            map['lastSun'] = getStr(lastSun);
+
+            const type = Object.keys(map).find(key => map[key] === currentDateStr);
+            if (type) {
+                const activeBtn = document.querySelector(`.quick-date-btn[data-quick="${type}"]`);
+                if (activeBtn) {
+                    activeBtn.classList.remove('bg-white', 'text-gray-600', 'border-gray-200');
+                    activeBtn.classList.add('bg-orange-500', 'text-white', 'border-orange-500');
+                }
+            }
+        }
+
+        function setupScoreLiveCalculation() {
+            const inputs = ['my-first', 'my-second', 'opp-first', 'opp-second'];
+            inputs.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.addEventListener('input', updateLiveScoreTotals);
+                }
+            });
+        }
+
+        // --- UIへの設定反映 ---
+        function applySettingsToUI() {
+            const currentTeamName = defaultSettings.teamName;
+            const currentBgColor = appSettings.bgColor || defaultSettings.bgColor;
+
+            // 背景色の反映
+            applyBackgroundColor(currentBgColor);
+
+            // キャッチコピー反映（固定）
+            document.getElementById('display-slogan-main').textContent = defaultSettings.sloganMain;
+            document.getElementById('display-slogan-sub').textContent = defaultSettings.sloganSub;
+            
+            // スコア入力フォームのラベル連動
+            document.getElementById('form-my-team-label').textContent = currentTeamName;
+            // 縦に並べた際に見やすいよう「戸田中 前半」から「前半」とシンプル化
+            document.querySelector('label[for="my-first"]').textContent = `前半`;
+            document.querySelector('label[for="my-second"]').textContent = `後半`;
+            document.querySelector('label[for="opp-first"]').textContent = `前半`;
+            document.querySelector('label[for="opp-second"]').textContent = `後半`;
+
+            // 設定フォームの初期値
+            document.getElementById('setting-bg-color').value = currentBgColor;
+            document.getElementById('bg-color-code').textContent = currentBgColor.toUpperCase();
+            document.getElementById('setting-url-schedule').value = appSettings.urls.schedule || '';
+            document.getElementById('setting-url-tactics').value = appSettings.urls.tactics || '';
+
+            // URL設定済みインジケーター
+            ['schedule', 'tactics'].forEach(key => {
+                const badge = document.getElementById(`badge-${key}`);
+                if (appSettings.urls[key] && appSettings.urls[key].trim() !== '') {
+                    badge.classList.remove('hidden');
+                } else {
+                    badge.classList.add('hidden');
+                }
+            });
+
+            updateScoreBadge();
+        }
+
+        function updateScoreBadge() {
+            const badge = document.getElementById('score-count-badge');
+            if (matchRecords.length > 0) {
+                badge.textContent = `${matchRecords.length}件`;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        // --- 画面切り替え ---
+        function switchTab(tab) {
+            // 背景色のリセット処理を削除（選んだ色がそのまま保持されるように）
+
+            const homeView = document.getElementById('home-view');
+            const scoreView = document.getElementById('score-view');
+            const settingsView = document.getElementById('settings-view');
+            const navHome = document.getElementById('nav-home');
+            const navSettings = document.getElementById('nav-settings');
+
+            homeView.classList.add('hidden');
+            scoreView.classList.add('hidden');
+            settingsView.classList.add('hidden');
+
+            // ナビゲーションのアクティブ状態リセット
+            navHome.classList.remove('text-orange-500');
+            navHome.classList.add('text-gray-400');
+            navSettings.classList.remove('text-orange-500');
+            navSettings.classList.add('text-gray-400');
+
+            if (tab === 'home') {
+                homeView.classList.remove('hidden');
+                navHome.classList.remove('text-gray-400');
+                navHome.classList.add('text-orange-500');
+            } else if (tab === 'settings') {
+                settingsView.classList.remove('hidden');
+                navSettings.classList.remove('text-gray-400');
+                navSettings.classList.add('text-orange-500');
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function openScoreView() {
+            document.getElementById('home-view').classList.add('hidden');
+            document.getElementById('settings-view').classList.add('hidden');
+            document.getElementById('score-view').classList.remove('hidden');
+
+            // ボトムナビはホーム側をアクティブのままにする
+            document.getElementById('nav-home').classList.add('text-orange-500');
+            document.getElementById('nav-home').classList.remove('text-gray-400');
+            document.getElementById('nav-settings').classList.remove('text-orange-500');
+            document.getElementById('nav-settings').classList.add('text-gray-400');
+
+            renderMatchList();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // --- 外部リンクハンドリング ---
+        function handleExternalLink(event, key, label) {
+            event.preventDefault();
+            const url = appSettings.urls[key];
+            if (url && url.trim() !== '') {
+                window.open(url, '_blank', 'noopener,noreferrer');
+            } else {
+                showToast(`「${label}」のURLが未設定です。設定画面から登録できます。`);
+            }
+        }
+
+        function updateLiveScoreTotals() {
+            const my1 = Math.max(0, parseInt(document.getElementById('my-first').value, 10) || 0);
+            const my2 = Math.max(0, parseInt(document.getElementById('my-second').value, 10) || 0);
+            const opp1 = Math.max(0, parseInt(document.getElementById('opp-first').value, 10) || 0);
+            const opp2 = Math.max(0, parseInt(document.getElementById('opp-second').value, 10) || 0);
+
+            const myTotal = my1 + my2;
+            const oppTotal = opp1 + opp2;
+
+            document.getElementById('my-total-display').textContent = myTotal;
+            document.getElementById('opp-total-display').textContent = oppTotal;
+
+            const previewBadge = document.getElementById('live-result-preview');
+            if (myTotal > oppTotal) {
+                previewBadge.textContent = 'WIN';
+                previewBadge.className = 'px-2.5 py-0.5 rounded bg-orange-500 text-white font-black tracking-wider';
+            } else if (myTotal < oppTotal) {
+                previewBadge.textContent = 'LOSE';
+                previewBadge.className = 'px-2.5 py-0.5 rounded bg-blue-500/30 text-blue-200 font-black tracking-wider';
+            } else {
+                previewBadge.textContent = 'DRAW';
+                previewBadge.className = 'px-2.5 py-0.5 rounded bg-white/10 text-gray-200 font-black tracking-wider';
+            }
+        }
+
+        // --- 試合結果の登録 ---
+        document.getElementById('score-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const date = document.getElementById('match-date').value;
+            const matchType = document.getElementById('match-type').value.trim();
+            const opponent = document.getElementById('opponent-name').value.trim();
+            const myFirst = Math.max(0, parseInt(document.getElementById('my-first').value, 10) || 0);
+            const mySecond = Math.max(0, parseInt(document.getElementById('my-second').value, 10) || 0);
+            const oppFirst = Math.max(0, parseInt(document.getElementById('opp-first').value, 10) || 0);
+            const oppSecond = Math.max(0, parseInt(document.getElementById('opp-second').value, 10) || 0);
+            const memo = document.getElementById('match-memo').value.trim();
+
+            if (!date || !matchType || !opponent) {
+                showToast('必須項目を入力してください');
+                return;
+            }
+
+            const newRecord = {
+                id: `${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
+                date,
+                matchType,
+                opponent,
+                myFirst,
+                mySecond,
+                myTotal: myFirst + mySecond,
+                oppFirst,
+                oppSecond,
+                oppTotal: oppFirst + oppSecond,
+                memo,
+                createdAt: Date.now()
+            };
+
+            const success = await saveMatchToCloud(newRecord);
+            if (!success) return;
+
+            // フォームリセット（日付は今日のまま維持）
+            document.getElementById('match-type').value = '';
+            document.getElementById('opponent-name').value = '';
+            document.getElementById('my-first').value = '';
+            document.getElementById('my-second').value = '';
+            document.getElementById('opp-first').value = '';
+            document.getElementById('opp-second').value = '';
+            document.getElementById('match-memo').value = '';
+            document.getElementById('form-opp-team-label').textContent = '相手チーム';
+            updateLiveScoreTotals();
+
+            showToast('試合結果を登録し、チームに共有しました！');
+        });
+
+        // --- XSS対策用エスケープ関数 ---
+        function escapeHTML(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        // --- 試合結果一覧の描画 ---
+        function renderMatchList() {
+            const container = document.getElementById('match-list-container');
+            const countLabel = document.getElementById('match-list-count');
+            countLabel.textContent = `${matchRecords.length}件`;
+
+            if (matchRecords.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-2xl p-8 text-center border border-dashed border-gray-200 space-y-2">
+                        <div class="w-12 h-12 bg-gray-50 text-gray-400 rounded-full flex items-center justify-center mx-auto mb-2">
+                            <i data-lucide="clipboard-x" class="w-6 h-6"></i>
+                        </div>
+                        <p class="text-sm font-bold text-gray-700">まだ試合結果が登録されていません。</p>
+                        <p class="text-xs text-gray-500">上のフォームから試合結果を入力してください。</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            const myTeamName = escapeHTML(defaultSettings.teamName);
+
+            container.innerHTML = matchRecords.map(match => {
+                // 勝敗判定
+                let resultBadge = '';
+                let leftBarColor = 'bg-gray-400';
+                let myScoreColor = 'text-navy-900';
+
+                if (match.myTotal > match.oppTotal) {
+                    resultBadge = '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-orange-500 text-white tracking-wider shadow-sm">WIN</span>';
+                    leftBarColor = 'bg-orange-500';
+                    myScoreColor = 'text-orange-600';
+                } else if (match.myTotal < match.oppTotal) {
+                    resultBadge = '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-slate-600 text-white tracking-wider">LOSE</span>';
+                    leftBarColor = 'bg-slate-500';
+                } else {
+                    resultBadge = '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-blue-100 text-navy-800 tracking-wider">DRAW</span>';
+                    leftBarColor = 'bg-blue-500';
+                }
+
+                const formattedDate = escapeHTML(match.date.replace(/-/g, '/'));
+                const safeType = escapeHTML(match.matchType);
+                const safeOpponent = escapeHTML(match.opponent);
+                const safeMemo = match.memo ? escapeHTML(match.memo) : '';
+
+                const isConfirming = pendingDeleteId === match.id;
+                const deleteBtnHtml = isConfirming
+                    ? `<button onclick="confirmDeleteMatch('${match.id}')" class="px-2.5 py-1 bg-red-600 text-white text-[11px] font-bold rounded-lg hover:bg-red-700 transition-colors flex items-center gap-1">
+                         <i data-lucide="trash-2" class="w-3 h-3"></i>本当に削除
+                       </button>`
+                    : `<button onclick="requestDeleteMatch('${match.id}')" class="p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors" title="削除">
+                         <i data-lucide="trash-2" class="w-4 h-4"></i>
+                       </button>`;
+
+                return `
+                    <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-1.5 h-full ${leftBarColor}"></div>
+                        
+                        <!-- カードヘッダー: 種別・日付・勝敗・削除 -->
+                        <div class="flex justify-between items-center mb-3 pl-1">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                ${resultBadge}
+                                <span class="text-xs font-bold text-navy-800 bg-gray-100 px-2.5 py-0.5 rounded-md">${safeType}</span>
+                                <span class="text-xs font-medium text-gray-400">${formattedDate}</span>
+                            </div>
+                            <div>
+                                ${deleteBtnHtml}
+                            </div>
+                        </div>
+
+                        <!-- メインスコア -->
+                        <div class="flex justify-between items-center text-center py-1 pl-1">
+                            <div class="w-1/3 px-1">
+                                <p class="text-sm font-bold text-navy-900 truncate">${myTeamName}</p>
+                            </div>
+                            <div class="w-1/3 flex flex-col items-center">
+                                <div class="text-3xl font-black text-navy-900 flex gap-1 sm:gap-2 items-center tracking-tight">
+                                    <span class="${myScoreColor}">${match.myTotal}</span>
+                                    <span class="text-gray-300 text-xl">-</span>
+                                    <span>${match.oppTotal}</span>
+                                </div>
+                            </div>
+                            <div class="w-1/3 px-1">
+                                <p class="text-sm font-bold text-gray-700 truncate">${safeOpponent}</p>
+                            </div>
+                        </div>
+
+                        <!-- 前半・後半内訳 -->
+                        <div class="mt-3 pt-2.5 border-t border-gray-100 flex justify-center gap-6 text-xs text-gray-500 font-medium pl-1">
+                            <div>前半 <span class="font-bold text-gray-800 ml-1">${match.myFirst} - ${match.oppFirst}</span></div>
+                            <div>後半 <span class="font-bold text-gray-800 ml-1">${match.mySecond} - ${match.oppSecond}</span></div>
+                        </div>
+
+                        <!-- メモ（ある場合のみ表示） -->
+                        ${safeMemo ? `
+                            <div class="mt-3 bg-gray-50 rounded-xl p-2.5 text-xs text-gray-600 leading-relaxed flex items-start gap-2 ml-1">
+                                <i data-lucide="message-square" class="w-3.5 h-3.5 text-orange-500 shrink-0 mt-0.5"></i>
+                                <p class="whitespace-pre-wrap break-words">${safeMemo}</p>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        // --- 試合結果の削除処理（誤タップ防止のため2段階確認） ---
+        let deleteResetTimer = null;
+        function requestDeleteMatch(id) {
+            pendingDeleteId = id;
+            renderMatchList();
+            if (deleteResetTimer) clearTimeout(deleteResetTimer);
+            deleteResetTimer = setTimeout(() => {
+                pendingDeleteId = null;
+                renderMatchList();
+            }, 3500);
+        }
+
+        async function confirmDeleteMatch(id) {
+            if (deleteResetTimer) clearTimeout(deleteResetTimer);
+            pendingDeleteId = null;
+            const success = await deleteMatchFromCloud(id);
+            if (success) {
+                showToast('試合結果を削除しました');
+            }
+        }
+
+        // --- 設定フォーム保存 ---
+        document.getElementById('settings-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const newSettings = {
+                urls: {
+                    schedule: document.getElementById('setting-url-schedule').value.trim(),
+                    tactics: document.getElementById('setting-url-tactics').value.trim()
+                }
+            };
+            await saveSettingsToCloud(newSettings);
+            showToast('ショートカット設定をチームに共有しました');
+            switchTab('home');
+        });
+
+        // HTMLのインラインイベントから呼び出せるようグローバルに公開
+        window.switchTab = switchTab;
+        window.openScoreView = openScoreView;
+        window.handleExternalLink = handleExternalLink;
+        window.applyQuickDate = applyQuickDate;
+        window.shiftMatchDate = shiftMatchDate;
+        window.updateMatchDateUI = updateMatchDateUI;
+        window.handleBgColorInput = handleBgColorInput;
+        window.selectPresetBgColor = selectPresetBgColor;
+        window.resetBgColor = resetBgColor;
+        window.requestDeleteMatch = requestDeleteMatch;
+        window.confirmDeleteMatch = confirmDeleteMatch;
+        window.copyUserId = copyUserId;
+    </script>
+</body>
+</html>
