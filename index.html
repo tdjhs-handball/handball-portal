@@ -333,12 +333,32 @@
 
             <!-- 登録済みの試合結果一覧 -->
             <section class="space-y-3">
-                <div class="flex items-center justify-between px-1">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1">
                     <h3 class="text-sm font-bold text-navy-900 flex items-center gap-2 bg-adaptive-text transition-colors">
                         <i data-lucide="history" class="w-4 h-4 text-orange-500"></i>
                         登録済みの試合結果一覧
+                        <span id="match-list-count" class="text-xs font-bold text-gray-400 ml-1">0件</span>
                     </h3>
-                    <span id="match-list-count" class="text-xs font-bold text-gray-400 bg-adaptive-text transition-colors">0件</span>
+                    <!-- フィルターと並び順選択メニュー -->
+                    <div class="flex flex-col sm:flex-row items-end sm:items-center gap-2 self-end sm:self-auto">
+                        <!-- 絞り込み -->
+                        <div class="flex items-center gap-1.5">
+                            <select id="match-filter-select" onchange="changeMatchFilter(this.value)" class="text-xs font-bold text-navy-900 bg-white border border-gray-200 rounded-lg px-2 py-1.5 focus:outline-none focus:border-orange-500 shadow-sm cursor-pointer">
+                                <option value="all">すべて表示</option>
+                                <option value="win">勝った試合のみ</option>
+                                <option value="lose">負けた試合のみ</option>
+                                <option value="draw">引き分けのみ</option>
+                            </select>
+                        </div>
+                        <!-- 並び順 -->
+                        <div class="flex items-center gap-1.5">
+                            <select id="match-sort-select" onchange="changeMatchSortOrder(this.value)" class="text-xs font-bold text-navy-900 bg-white border border-gray-200 rounded-lg px-2 py-1.5 focus:outline-none focus:border-orange-500 shadow-sm cursor-pointer">
+                                <option value="createdAt-desc">登録が新しい順</option>
+                                <option value="date-desc">試合日が新しい順</option>
+                                <option value="date-asc">試合日が古い順</option>
+                            </select>
+                        </div>
+                    </div>
                 </div>
 
                 <div id="match-list-container" class="space-y-3">
@@ -545,6 +565,8 @@
 
         let appSettings = JSON.parse(JSON.stringify(defaultSettings));
         let matchRecords = [];
+        let matchSortOrder = 'createdAt-desc';
+        let matchFilter = 'all';
         let pendingDeleteId = null;
         let isInitialMatchLoad = true;
         let connectionTimeoutTimer = null;
@@ -672,7 +694,6 @@
                     });
                 }
 
-                records.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
                 matchRecords = records;
                 renderMatchList();
                 updateScoreBadge();
@@ -1202,28 +1223,66 @@
                 .replace(/'/g, '&#39;');
         }
 
+        function changeMatchSortOrder(order) {
+            matchSortOrder = order;
+            renderMatchList();
+        }
+
+        function changeMatchFilter(filter) {
+            matchFilter = filter;
+            renderMatchList();
+        }
+
         function renderMatchList() {
             const container = document.getElementById('match-list-container');
             const countEl = document.getElementById('match-list-count');
             if (!container) return;
 
-            if (countEl) countEl.textContent = `${matchRecords.length}件`;
+            // まずフィルタリングを行う
+            let filteredRecords = matchRecords.filter((item) => {
+                if (matchFilter === 'all') return true;
+                if (matchFilter === 'win') return item.myTotal > item.oppTotal;
+                if (matchFilter === 'lose') return item.myTotal < item.oppTotal;
+                if (matchFilter === 'draw') return item.myTotal === item.oppTotal;
+                return true;
+            });
 
-            if (matchRecords.length === 0) {
+            if (countEl) countEl.textContent = `${filteredRecords.length}件`;
+
+            if (filteredRecords.length === 0) {
+                const isRealEmpty = matchRecords.length === 0;
+                const msg = isRealEmpty ? 'まだ試合結果が登録されていません' : '条件に一致する試合結果がありません';
+                const subMsg = isRealEmpty ? '<p class="text-xs text-gray-400">上のフォームから試合スコアを入力して登録しましょう</p>' : '';
+                
                 container.innerHTML = `
                     <div class="bg-white/90 rounded-2xl p-8 text-center border border-gray-100 shadow-xs space-y-2">
                         <div class="w-12 h-12 rounded-full bg-gray-100 text-gray-400 flex items-center justify-center mx-auto">
                             <i data-lucide="trophy" class="w-6 h-6"></i>
                         </div>
-                        <p class="text-sm font-bold text-gray-600">まだ試合結果が登録されていません</p>
-                        <p class="text-xs text-gray-400">上のフォームから試合スコアを入力して登録しましょう</p>
+                        <p class="text-sm font-bold text-gray-600">${msg}</p>
+                        ${subMsg}
                     </div>
                 `;
                 if (typeof lucide !== 'undefined') lucide.createIcons();
                 return;
             }
 
-            container.innerHTML = matchRecords.map((item) => {
+            // 選択された並び順でデータを並び替える
+            let sortedRecords = [...filteredRecords];
+            sortedRecords.sort((a, b) => {
+                if (matchSortOrder === 'createdAt-desc') {
+                    return (b.createdAt || 0) - (a.createdAt || 0); // 登録が新しい順
+                } else if (matchSortOrder === 'date-desc') {
+                    if (a.date !== b.date) return (b.date || '').localeCompare(a.date || ''); // 試合日が新しい順
+                    return (b.createdAt || 0) - (a.createdAt || 0); // 日付が同じ場合は登録順
+                } else if (matchSortOrder === 'date-asc') {
+                    if (a.date !== b.date) return (a.date || '').localeCompare(b.date || ''); // 試合日が古い順
+                    return (a.createdAt || 0) - (b.createdAt || 0);
+                }
+                return 0;
+            });
+
+            container.innerHTML = sortedRecords.map((item) => {
                 const isWin = item.myTotal > item.oppTotal;
                 const isLose = item.myTotal < item.oppTotal;
                 const badgeClass = isWin
@@ -1375,6 +1434,8 @@
         window.handleBgColorInput = handleBgColorInput;
         window.selectPresetBgColor = selectPresetBgColor;
         window.resetBgColor = resetBgColor;
+        window.changeMatchSortOrder = changeMatchSortOrder;
+        window.changeMatchFilter = changeMatchFilter;
         window.copyUserId = copyUserId;
         window.deleteMatchRecord = deleteMatchRecord;
 
