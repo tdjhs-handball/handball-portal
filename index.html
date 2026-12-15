@@ -209,125 +209,140 @@
             </div>
 
             <!-- 試合結果入力フォーム -->
-            <form id="score-form" class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 space-y-4">
-                <div class="flex items-center gap-2 border-b border-gray-100 pb-3">
+            <form id="score-form" class="space-y-4">
+                <div class="flex items-center gap-2 px-1">
                     <div class="w-7 h-7 rounded-lg bg-orange-100 text-orange-600 flex items-center justify-center">
                         <i data-lucide="plus-circle" class="w-4 h-4"></i>
                     </div>
                     <h3 class="text-sm font-bold text-navy-900">新しい試合結果を登録</h3>
                 </div>
 
-                <!-- 試合日（かんたん入力UI） -->
-                <div class="bg-gray-50 rounded-2xl p-3.5 border border-gray-200/80 space-y-2.5">
-                    <div class="flex items-center justify-between">
-                        <label for="match-date" class="block text-xs font-bold text-gray-700">試合日 <span class="text-orange-500">*</span></label>
-                        <span class="text-[11px] text-gray-400">ボタン選択または日付タップで変更</span>
-                    </div>
-
-                    <!-- ワンタップ日付ショートカット -->
-                    <div class="flex flex-wrap gap-1.5">
-                        <button type="button" data-quick="today" onclick="applyQuickDate('today')" class="quick-date-btn flex-grow sm:flex-1 py-2 px-2 rounded-lg text-[11px] font-bold border transition-all active:scale-95 text-center bg-white text-gray-600 border-gray-200">
-                            今日
-                        </button>
-                        <button type="button" data-quick="yesterday" onclick="applyQuickDate('yesterday')" class="quick-date-btn flex-grow sm:flex-1 py-2 px-2 rounded-lg text-[11px] font-bold border transition-all active:scale-95 text-center bg-white text-gray-600 border-gray-200">
-                            昨日
-                        </button>
-                        <button type="button" data-quick="twoDaysAgo" onclick="applyQuickDate('twoDaysAgo')" class="quick-date-btn flex-grow sm:flex-1 py-2 px-2 rounded-lg text-[11px] font-bold border transition-all active:scale-95 text-center bg-white text-gray-600 border-gray-200">
-                            一昨日
-                        </button>
-                        <button type="button" data-quick="lastSat" onclick="applyQuickDate('lastSat')" class="quick-date-btn flex-grow sm:flex-1 py-2 px-2 rounded-lg text-[11px] font-bold border transition-all active:scale-95 text-center bg-white text-gray-600 border-gray-200">
-                            直近の土曜
-                        </button>
-                        <button type="button" data-quick="lastSun" onclick="applyQuickDate('lastSun')" class="quick-date-btn flex-grow sm:flex-1 py-2 px-2 rounded-lg text-[11px] font-bold border transition-all active:scale-95 text-center bg-white text-gray-600 border-gray-200">
-                            直近の日曜
-                        </button>
-                    </div>
-
-                    <!-- 前日・日付表示（カレンダー起動）・翌日 -->
-                    <div class="flex items-center gap-2">
-                        <button type="button" onclick="shiftMatchDate(-1)" class="px-3 py-3 bg-white border border-gray-200 rounded-xl text-xs font-bold text-navy-900 hover:bg-gray-100 active:scale-95 transition-all shrink-0 shadow-xs">
-                            &lt; 前日
+                <div id="score-entries-container" class="space-y-5">
+                    <!-- 第1入力ブロック -->
+                    <div class="score-entry-block bg-white rounded-2xl p-5 shadow-sm border border-gray-100 space-y-4 relative" data-index="0" id="entry-block-0">
+                        <button type="button" onclick="removeScoreEntry(0)" id="remove-btn-0" class="hidden absolute -top-2.5 -right-2.5 w-7 h-7 bg-white border border-gray-200 text-gray-400 hover:text-rose-500 rounded-full flex items-center justify-center shadow-sm z-10 transition-colors" aria-label="この入力欄を削除">
+                            <i data-lucide="x" class="w-4 h-4"></i>
                         </button>
 
-                        <div class="relative flex-1 bg-white border border-gray-200 rounded-xl py-2.5 px-3 flex items-center justify-center gap-2 shadow-xs hover:border-orange-400 transition-colors cursor-pointer">
-                            <i data-lucide="calendar" class="w-4 h-4 text-orange-500 shrink-0 pointer-events-none"></i>
-                            <span id="match-date-display" class="text-sm font-black text-navy-900 tracking-tight pointer-events-none">2026年12月10日</span>
-                            <span id="match-date-weekday" class="text-xs font-bold px-1.5 py-0.5 rounded bg-orange-50 text-orange-600 pointer-events-none">(木)</span>
-                            
-                            <input type="date" id="match-date" required onchange="updateMatchDateUI()" class="full-clickable-date absolute inset-0 w-full h-full opacity-0 cursor-pointer z-20" aria-label="試合日を選択">
+                        <!-- 試合日（かんたん入力UI） -->
+                        <div class="bg-gray-50 rounded-2xl p-3.5 border border-gray-200/80 space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <label for="match-date-0" class="block text-xs font-bold text-gray-700">試合日 <span class="text-orange-500">*</span></label>
+                                <span class="text-[11px] text-gray-400">ボタン選択または日付タップで変更</span>
+                            </div>
+
+                            <!-- ワンタップ日付ショートカット -->
+                            <div class="flex flex-wrap gap-1.5">
+                                <button type="button" data-quick="today" onclick="applyQuickDate('today', 0)" class="quick-date-btn flex-grow sm:flex-1 py-2 px-2 rounded-lg text-[11px] font-bold border transition-all active:scale-95 text-center bg-white text-gray-600 border-gray-200">
+                                    今日
+                                </button>
+                                <button type="button" data-quick="yesterday" onclick="applyQuickDate('yesterday', 0)" class="quick-date-btn flex-grow sm:flex-1 py-2 px-2 rounded-lg text-[11px] font-bold border transition-all active:scale-95 text-center bg-white text-gray-600 border-gray-200">
+                                    昨日
+                                </button>
+                                <button type="button" data-quick="twoDaysAgo" onclick="applyQuickDate('twoDaysAgo', 0)" class="quick-date-btn flex-grow sm:flex-1 py-2 px-2 rounded-lg text-[11px] font-bold border transition-all active:scale-95 text-center bg-white text-gray-600 border-gray-200">
+                                    一昨日
+                                </button>
+                                <button type="button" data-quick="lastSat" onclick="applyQuickDate('lastSat', 0)" class="quick-date-btn flex-grow sm:flex-1 py-2 px-2 rounded-lg text-[11px] font-bold border transition-all active:scale-95 text-center bg-white text-gray-600 border-gray-200">
+                                    直近の土曜
+                                </button>
+                                <button type="button" data-quick="lastSun" onclick="applyQuickDate('lastSun', 0)" class="quick-date-btn flex-grow sm:flex-1 py-2 px-2 rounded-lg text-[11px] font-bold border transition-all active:scale-95 text-center bg-white text-gray-600 border-gray-200">
+                                    直近の日曜
+                                </button>
+                            </div>
+
+                            <!-- 前日・日付表示（カレンダー起動）・翌日 -->
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="shiftMatchDate(-1, 0)" class="px-3 py-3 bg-white border border-gray-200 rounded-xl text-xs font-bold text-navy-900 hover:bg-gray-100 active:scale-95 transition-all shrink-0 shadow-xs">
+                                    &lt; 前日
+                                </button>
+
+                                <div class="relative flex-1 bg-white border border-gray-200 rounded-xl py-2.5 px-3 flex items-center justify-center gap-2 shadow-xs hover:border-orange-400 transition-colors cursor-pointer">
+                                    <i data-lucide="calendar" class="w-4 h-4 text-orange-500 shrink-0 pointer-events-none"></i>
+                                    <span id="match-date-display-0" class="text-sm font-black text-navy-900 tracking-tight pointer-events-none">2026年12月10日</span>
+                                    <span id="match-date-weekday-0" class="text-xs font-bold px-1.5 py-0.5 rounded bg-orange-50 text-orange-600 pointer-events-none">(木)</span>
+                                    
+                                    <input type="date" id="match-date-0" required onchange="updateMatchDateUI(0)" class="full-clickable-date absolute inset-0 w-full h-full opacity-0 cursor-pointer z-20" aria-label="試合日を選択">
+                                </div>
+
+                                <button type="button" onclick="shiftMatchDate(1, 0)" class="px-3 py-3 bg-white border border-gray-200 rounded-xl text-xs font-bold text-navy-900 hover:bg-gray-100 active:scale-95 transition-all shrink-0 shadow-xs">
+                                    翌日 &gt;
+                                </button>
+                            </div>
                         </div>
 
-                        <button type="button" onclick="shiftMatchDate(1)" class="px-3 py-3 bg-white border border-gray-200 rounded-xl text-xs font-bold text-navy-900 hover:bg-gray-100 active:scale-95 transition-all shrink-0 shadow-xs">
-                            翌日 &gt;
-                        </button>
-                    </div>
-                </div>
+                        <!-- 試合種別 & 対戦相手 -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label for="match-type-0" class="block text-xs font-bold text-gray-600 mb-1">試合種別・大会名 <span class="text-orange-500">*</span></label>
+                                <input type="text" id="match-type-0" placeholder="例：練習試合、新人戦、IH予選" required class="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium text-gray-800 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-all">
+                            </div>
+                            <div>
+                                <label for="opponent-name-0" class="block text-xs font-bold text-gray-600 mb-1">対戦相手（相手チーム名） <span class="text-orange-500">*</span></label>
+                                <input type="text" id="opponent-name-0" placeholder="例：〇〇中学、△△クラブ" required class="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium text-gray-800 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-all">
+                            </div>
+                        </div>
 
-                <!-- 試合種別 & 対戦相手 -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                        <label for="match-type" class="block text-xs font-bold text-gray-600 mb-1">試合種別・大会名 <span class="text-orange-500">*</span></label>
-                        <input type="text" id="match-type" placeholder="例：練習試合、新人戦、IH予選" required class="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium text-gray-800 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-all">
-                    </div>
-                    <div>
-                        <label for="opponent-name" class="block text-xs font-bold text-gray-600 mb-1">対戦相手（相手チーム名） <span class="text-orange-500">*</span></label>
-                        <input type="text" id="opponent-name" placeholder="例：〇〇中学、△△クラブ" required class="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium text-gray-800 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-all">
-                    </div>
-                </div>
+                        <!-- スコア入力ボックス -->
+                        <div class="bg-navy-900 rounded-2xl p-4 text-white space-y-3">
+                            <div class="flex items-center justify-between text-xs text-gray-300 font-bold px-1">
+                                <span>スコア入力（半角数字）</span>
+                                <span id="live-result-preview-0" class="px-2 py-0.5 rounded bg-white/10 text-gray-200">DRAW</span>
+                            </div>
 
-                <!-- スコア入力ボックス -->
-                <div class="bg-navy-900 rounded-2xl p-4 text-white space-y-3">
-                    <div class="flex items-center justify-between text-xs text-gray-300 font-bold px-1">
-                        <span>スコア入力（半角数字）</span>
-                        <span id="live-result-preview" class="px-2 py-0.5 rounded bg-white/10 text-gray-200">DRAW</span>
-                    </div>
-
-                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-4 text-center">
-                        <div class="flex-1 bg-navy-800/80 rounded-xl p-3 border border-navy-700 space-y-2">
-                            <p id="form-my-team-label" class="text-xs font-bold text-orange-400 truncate">戸田中</p>
-                            <div class="text-3xl font-black text-white tracking-tight" id="my-total-display">0</div>
-                            <div class="grid grid-cols-2 gap-1.5 pt-1">
-                                <div>
-                                    <label for="my-first" class="block text-[10px] text-gray-400 mb-0.5">前半</label>
-                                    <input type="number" id="my-first" min="0" max="99" placeholder="0" class="w-full text-center py-2 sm:py-1.5 bg-navy-900 border border-navy-700 rounded-lg text-sm font-bold text-white focus:outline-none focus:border-orange-500">
+                            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-4 text-center">
+                                <div class="flex-1 bg-navy-800/80 rounded-xl p-3 border border-navy-700 space-y-2">
+                                    <p id="form-my-team-label-0" class="text-xs font-bold text-orange-400 truncate">戸田中</p>
+                                    <div class="text-3xl font-black text-white tracking-tight" id="my-total-display-0">0</div>
+                                    <div class="grid grid-cols-2 gap-1.5 pt-1">
+                                        <div>
+                                            <label for="my-first-0" class="block text-[10px] text-gray-400 mb-0.5">前半</label>
+                                            <input type="number" id="my-first-0" min="0" max="99" placeholder="0" class="w-full text-center py-2 sm:py-1.5 bg-navy-900 border border-navy-700 rounded-lg text-sm font-bold text-white focus:outline-none focus:border-orange-500">
+                                        </div>
+                                        <div>
+                                            <label for="my-second-0" class="block text-[10px] text-gray-400 mb-0.5">後半</label>
+                                            <input type="number" id="my-second-0" min="0" max="99" placeholder="0" class="w-full text-center py-2 sm:py-1.5 bg-navy-900 border border-navy-700 rounded-lg text-sm font-bold text-white focus:outline-none focus:border-orange-500">
+                                        </div>
+                                    </div>
                                 </div>
-                                <div>
-                                    <label for="my-second" class="block text-[10px] text-gray-400 mb-0.5">後半</label>
-                                    <input type="number" id="my-second" min="0" max="99" placeholder="0" class="w-full text-center py-2 sm:py-1.5 bg-navy-900 border border-navy-700 rounded-lg text-sm font-bold text-white focus:outline-none focus:border-orange-500">
+
+                                <div class="flex justify-center items-center py-1 sm:py-0">
+                                    <span class="text-xs font-black text-gray-400 italic bg-navy-900 px-3 sm:px-0">VS</span>
+                                </div>
+
+                                <div class="flex-1 bg-navy-800/80 rounded-xl p-3 border border-navy-700 space-y-2">
+                                    <p id="form-opp-team-label-0" class="text-xs font-bold text-gray-300 truncate">相手チーム</p>
+                                    <div class="text-3xl font-black text-white tracking-tight" id="opp-total-display-0">0</div>
+                                    <div class="grid grid-cols-2 gap-1.5 pt-1">
+                                        <div>
+                                            <label for="opp-first-0" class="block text-[10px] text-gray-400 mb-0.5">前半</label>
+                                            <input type="number" id="opp-first-0" min="0" max="99" placeholder="0" class="w-full text-center py-2 sm:py-1.5 bg-navy-900 border border-navy-700 rounded-lg text-sm font-bold text-white focus:outline-none focus:border-orange-500">
+                                        </div>
+                                        <div>
+                                            <label for="opp-second-0" class="block text-[10px] text-gray-400 mb-0.5">後半</label>
+                                            <input type="number" id="opp-second-0" min="0" max="99" placeholder="0" class="w-full text-center py-2 sm:py-1.5 bg-navy-900 border border-navy-700 rounded-lg text-sm font-bold text-white focus:outline-none focus:border-orange-500">
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
 
-                        <div class="flex justify-center items-center py-1 sm:py-0">
-                            <span class="text-xs font-black text-gray-400 italic bg-navy-900 px-3 sm:px-0">VS</span>
-                        </div>
-
-                        <div class="flex-1 bg-navy-800/80 rounded-xl p-3 border border-navy-700 space-y-2">
-                            <p id="form-opp-team-label" class="text-xs font-bold text-gray-300 truncate">相手チーム</p>
-                            <div class="text-3xl font-black text-white tracking-tight" id="opp-total-display">0</div>
-                            <div class="grid grid-cols-2 gap-1.5 pt-1">
-                                <div>
-                                    <label for="opp-first" class="block text-[10px] text-gray-400 mb-0.5">前半</label>
-                                    <input type="number" id="opp-first" min="0" max="99" placeholder="0" class="w-full text-center py-2 sm:py-1.5 bg-navy-900 border border-navy-700 rounded-lg text-sm font-bold text-white focus:outline-none focus:border-orange-500">
-                                </div>
-                                <div>
-                                    <label for="opp-second" class="block text-[10px] text-gray-400 mb-0.5">後半</label>
-                                    <input type="number" id="opp-second" min="0" max="99" placeholder="0" class="w-full text-center py-2 sm:py-1.5 bg-navy-900 border border-navy-700 rounded-lg text-sm font-bold text-white focus:outline-none focus:border-orange-500">
-                                </div>
-                            </div>
+                        <!-- 試合メモ・振り返り -->
+                        <div>
+                            <label for="match-memo-0" class="block text-xs font-bold text-gray-600 mb-1">試合メモ・振り返り（任意）</label>
+                            <textarea id="match-memo-0" rows="2" placeholder="速攻からの得点率が高かった。ディフェンスの連携が課題。" class="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-all"></textarea>
                         </div>
                     </div>
                 </div>
 
-                <!-- 試合メモ・振り返り -->
-                <div>
-                    <label for="match-memo" class="block text-xs font-bold text-gray-600 mb-1">試合メモ・振り返り（任意）</label>
-                    <textarea id="match-memo" rows="2" placeholder="速攻からの得点率が高かった。ディフェンスの連携が課題。" class="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-all"></textarea>
-                </div>
+                <!-- まとめて入力用の追加ボタン -->
+                <button type="button" onclick="addScoreEntry()" class="w-full py-3.5 bg-gray-100 hover:bg-gray-200 text-gray-600 font-bold text-sm rounded-xl shadow-sm border border-gray-200 border-dashed flex items-center justify-center gap-2 transition-all active:scale-98">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    入力欄をもう1つ追加する
+                </button>
 
                 <button type="submit" id="submit-score-btn" class="w-full py-3.5 bg-orange-500 hover:bg-orange-600 text-white font-bold text-sm rounded-xl shadow-md shadow-orange-500/20 flex items-center justify-center gap-2 transition-all active:scale-98">
                     <i data-lucide="save" class="w-4 h-4"></i>
-                    試合結果を登録する
+                    まとめて登録する
                 </button>
             </form>
 
@@ -1095,10 +1110,10 @@
             return new Date(dateObj.getTime() - offset).toISOString().split('T')[0];
         }
 
-        function updateMatchDateUI() {
-            const input = document.getElementById('match-date');
-            const display = document.getElementById('match-date-display');
-            const weekdayEl = document.getElementById('match-date-weekday');
+        function updateMatchDateUI(idx = 0) {
+            const input = document.getElementById(`match-date-${idx}`);
+            const display = document.getElementById(`match-date-display-${idx}`);
+            const weekdayEl = document.getElementById(`match-date-weekday-${idx}`);
             if (!input || !input.value) return;
 
             const parts = input.value.split('-');
@@ -1123,7 +1138,7 @@
             }
         }
 
-        function applyQuickDate(type) {
+        function applyQuickDate(type, idx = 0) {
             const now = new Date();
             const target = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
@@ -1140,42 +1155,48 @@
                 target.setDate(target.getDate() - day);
             }
 
-            const input = document.getElementById('match-date');
+            const input = document.getElementById(`match-date-${idx}`);
             if (input) {
                 input.value = getLocalISODate(target);
-                updateMatchDateUI();
+                updateMatchDateUI(idx);
             }
 
-            document.querySelectorAll('.quick-date-btn').forEach((btn) => {
-                if (btn.dataset.quick === type) {
-                    btn.className = 'quick-date-btn flex-grow sm:flex-1 py-2 px-2 rounded-lg text-[11px] font-bold border transition-all active:scale-95 text-center bg-orange-500 text-white border-orange-500 shadow-xs';
-                } else {
-                    btn.className = 'quick-date-btn flex-grow sm:flex-1 py-2 px-2 rounded-lg text-[11px] font-bold border transition-all active:scale-95 text-center bg-white text-gray-600 border-gray-200';
-                }
-            });
+            const block = document.getElementById(`entry-block-${idx}`);
+            if (block) {
+                block.querySelectorAll('.quick-date-btn').forEach((btn) => {
+                    if (btn.dataset.quick === type) {
+                        btn.className = 'quick-date-btn flex-grow sm:flex-1 py-2 px-2 rounded-lg text-[11px] font-bold border transition-all active:scale-95 text-center bg-orange-500 text-white border-orange-500 shadow-xs';
+                    } else {
+                        btn.className = 'quick-date-btn flex-grow sm:flex-1 py-2 px-2 rounded-lg text-[11px] font-bold border transition-all active:scale-95 text-center bg-white text-gray-600 border-gray-200';
+                    }
+                });
+            }
         }
 
-        function shiftMatchDate(deltaDays) {
-            const input = document.getElementById('match-date');
+        function shiftMatchDate(deltaDays, idx = 0) {
+            const input = document.getElementById(`match-date-${idx}`);
             if (!input || !input.value) return;
 
             const parts = input.value.split('-');
             const current = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
             current.setDate(current.getDate() + deltaDays);
             input.value = getLocalISODate(current);
-            updateMatchDateUI();
+            updateMatchDateUI(idx);
 
-            document.querySelectorAll('.quick-date-btn').forEach((btn) => {
-                btn.className = 'quick-date-btn flex-grow sm:flex-1 py-2 px-2 rounded-lg text-[11px] font-bold border transition-all active:scale-95 text-center bg-white text-gray-600 border-gray-200';
-            });
+            const block = document.getElementById(`entry-block-${idx}`);
+            if (block) {
+                block.querySelectorAll('.quick-date-btn').forEach((btn) => {
+                    btn.className = 'quick-date-btn flex-grow sm:flex-1 py-2 px-2 rounded-lg text-[11px] font-bold border transition-all active:scale-95 text-center bg-white text-gray-600 border-gray-200';
+                });
+            }
         }
 
-        function setupScoreLiveCalculation() {
-            const myFirstEl = document.getElementById('my-first');
-            const mySecondEl = document.getElementById('my-second');
-            const oppFirstEl = document.getElementById('opp-first');
-            const oppSecondEl = document.getElementById('opp-second');
-            const oppNameEl = document.getElementById('opponent-name');
+        function setupScoreLiveCalculation(idx = 0) {
+            const myFirstEl = document.getElementById(`my-first-${idx}`);
+            const mySecondEl = document.getElementById(`my-second-${idx}`);
+            const oppFirstEl = document.getElementById(`opp-first-${idx}`);
+            const oppSecondEl = document.getElementById(`opp-second-${idx}`);
+            const oppNameEl = document.getElementById(`opponent-name-${idx}`);
 
             const recalculate = () => {
                 const my1 = parseInt(myFirstEl.value, 10) || 0;
@@ -1186,19 +1207,23 @@
                 const myTotal = my1 + my2;
                 const oppTotal = opp1 + opp2;
 
-                document.getElementById('my-total-display').textContent = String(myTotal);
-                document.getElementById('opp-total-display').textContent = String(oppTotal);
+                const myTotalDisplay = document.getElementById(`my-total-display-${idx}`);
+                const oppTotalDisplay = document.getElementById(`opp-total-display-${idx}`);
+                if (myTotalDisplay) myTotalDisplay.textContent = String(myTotal);
+                if (oppTotalDisplay) oppTotalDisplay.textContent = String(oppTotal);
 
-                const previewEl = document.getElementById('live-result-preview');
-                if (myTotal > oppTotal) {
-                    previewEl.textContent = 'WIN';
-                    previewEl.className = 'px-2.5 py-0.5 rounded bg-emerald-500 text-white font-black';
-                } else if (myTotal < oppTotal) {
-                    previewEl.textContent = 'LOSE';
-                    previewEl.className = 'px-2.5 py-0.5 rounded bg-rose-500 text-white font-black';
-                } else {
-                    previewEl.textContent = 'DRAW';
-                    previewEl.className = 'px-2.5 py-0.5 rounded bg-white/10 text-gray-200 font-bold';
+                const previewEl = document.getElementById(`live-result-preview-${idx}`);
+                if (previewEl) {
+                    if (myTotal > oppTotal) {
+                        previewEl.textContent = 'WIN';
+                        previewEl.className = 'px-2.5 py-0.5 rounded bg-emerald-500 text-white font-black';
+                    } else if (myTotal < oppTotal) {
+                        previewEl.textContent = 'LOSE';
+                        previewEl.className = 'px-2.5 py-0.5 rounded bg-rose-500 text-white font-black';
+                    } else {
+                        previewEl.textContent = 'DRAW';
+                        previewEl.className = 'px-2.5 py-0.5 rounded bg-white/10 text-gray-200 font-bold';
+                    }
                 }
             };
 
@@ -1208,10 +1233,99 @@
 
             if (oppNameEl) {
                 oppNameEl.addEventListener('input', () => {
-                    const label = document.getElementById('form-opp-team-label');
+                    const label = document.getElementById(`form-opp-team-label-${idx}`);
                     if (label) label.textContent = oppNameEl.value.trim() || '相手チーム';
                 });
             }
+            
+            const label = document.getElementById(`form-my-team-label-${idx}`);
+            if (label && appSettings && appSettings.teamName) {
+                label.textContent = appSettings.teamName;
+            }
+        }
+        
+        let scoreEntryMaxIndex = 0;
+
+        function addScoreEntry() {
+            scoreEntryMaxIndex++;
+            const newIdx = scoreEntryMaxIndex;
+            
+            const container = document.getElementById('score-entries-container');
+            const firstBlock = document.getElementById('entry-block-0');
+            const clone = firstBlock.cloneNode(true);
+            
+            clone.id = `entry-block-${newIdx}`;
+            clone.dataset.index = newIdx;
+            
+            const elementsWithId = clone.querySelectorAll('[id]');
+            elementsWithId.forEach(el => {
+                el.id = el.id.replace('-0', `-${newIdx}`);
+            });
+            
+            const elementsWithOnclick = clone.querySelectorAll('[onclick]');
+            elementsWithOnclick.forEach(el => {
+                const onclickStr = el.getAttribute('onclick');
+                if (onclickStr) {
+                    const updatedOnclick = onclickStr
+                        .replace(/,\s*\d+\s*\)/g, `, ${newIdx})`)
+                        .replace(/\(\s*\d+\s*\)/g, `(${newIdx})`);
+                    el.setAttribute('onclick', updatedOnclick);
+                }
+            });
+
+            const labels = clone.querySelectorAll('label[for]');
+            labels.forEach(label => {
+                label.setAttribute('for', label.getAttribute('for').replace('-0', `-${newIdx}`));
+            });
+
+            clone.querySelectorAll('input[type="text"], input[type="number"], textarea').forEach(input => input.value = '');
+            
+            const myTotalDisplay = clone.querySelector(`#my-total-display-${newIdx}`);
+            const oppTotalDisplay = clone.querySelector(`#opp-total-display-${newIdx}`);
+            const oppLabel = clone.querySelector(`#form-opp-team-label-${newIdx}`);
+            if (myTotalDisplay) myTotalDisplay.textContent = '0';
+            if (oppTotalDisplay) oppTotalDisplay.textContent = '0';
+            if (oppLabel) oppLabel.textContent = '相手チーム';
+            
+            const previewEl = clone.querySelector(`#live-result-preview-${newIdx}`);
+            if (previewEl) {
+                previewEl.textContent = 'DRAW';
+                previewEl.className = 'px-2 py-0.5 rounded bg-white/10 text-gray-200';
+            }
+
+            container.appendChild(clone);
+            
+            updateRemoveButtons();
+            setupScoreLiveCalculation(newIdx);
+            
+            applyQuickDate('today', newIdx);
+            
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+            
+            clone.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function removeScoreEntry(idx) {
+            const block = document.getElementById(`entry-block-${idx}`);
+            if (block) {
+                block.remove();
+                updateRemoveButtons();
+            }
+        }
+
+        function updateRemoveButtons() {
+            const blocks = document.querySelectorAll('.score-entry-block');
+            blocks.forEach((block) => {
+                const idx = block.dataset.index;
+                const btn = document.getElementById(`remove-btn-${idx}`);
+                if (btn) {
+                    if (blocks.length > 1) {
+                        btn.classList.remove('hidden');
+                    } else {
+                        btn.classList.add('hidden');
+                    }
+                }
+            });
         }
 
         function escapeHTML(str) {
@@ -1341,62 +1455,86 @@
                 scoreForm.addEventListener('submit', async function (e) {
                     e.preventDefault();
 
-                    const dateVal = document.getElementById('match-date').value;
-                    const matchTypeVal = document.getElementById('match-type').value.trim();
-                    const opponentVal = document.getElementById('opponent-name').value.trim();
-                    const myFirst = parseInt(document.getElementById('my-first').value, 10) || 0;
-                    const mySecond = parseInt(document.getElementById('my-second').value, 10) || 0;
-                    const oppFirst = parseInt(document.getElementById('opp-first').value, 10) || 0;
-                    const oppSecond = parseInt(document.getElementById('opp-second').value, 10) || 0;
-                    const memoVal = document.getElementById('match-memo').value.trim();
+                    const blocks = document.querySelectorAll('.score-entry-block');
+                    const recordsToSave = [];
+                    let hasError = false;
 
-                    if (!dateVal || !matchTypeVal || !opponentVal) {
+                    for (const block of blocks) {
+                        const idx = block.dataset.index;
+                        
+                        const dateVal = document.getElementById(`match-date-${idx}`).value;
+                        const matchTypeVal = document.getElementById(`match-type-${idx}`).value.trim();
+                        const opponentVal = document.getElementById(`opponent-name-${idx}`).value.trim();
+                        const myFirst = parseInt(document.getElementById(`my-first-${idx}`).value, 10) || 0;
+                        const mySecond = parseInt(document.getElementById(`my-second-${idx}`).value, 10) || 0;
+                        const oppFirst = parseInt(document.getElementById(`opp-first-${idx}`).value, 10) || 0;
+                        const oppSecond = parseInt(document.getElementById(`opp-second-${idx}`).value, 10) || 0;
+                        const memoVal = document.getElementById(`match-memo-${idx}`).value.trim();
+
+                        if (!dateVal || !matchTypeVal || !opponentVal) {
+                            hasError = true;
+                            break;
+                        }
+
+                        const now = Date.now();
+                        const newRecord = {
+                            id: `match_${now}_${idx}_${Math.random().toString(36).slice(2, 7)}`,
+                            date: dateVal,
+                            matchType: matchTypeVal,
+                            opponent: opponentVal,
+                            myFirst,
+                            mySecond,
+                            myTotal: myFirst + mySecond,
+                            oppFirst,
+                            oppSecond,
+                            oppTotal: oppFirst + oppSecond,
+                            memo: memoVal,
+                            createdAt: now,
+                            createdBy: currentUserId || 'anonymous'
+                        };
+                        recordsToSave.push(newRecord);
+                    }
+
+                    if (hasError || recordsToSave.length === 0) {
                         showToast('必須項目を入力してください');
                         return;
                     }
 
-                    const now = Date.now();
-                    const newRecord = {
-                        id: `match_${now}_${Math.random().toString(36).slice(2, 7)}`,
-                        date: dateVal,
-                        matchType: matchTypeVal,
-                        opponent: opponentVal,
-                        myFirst,
-                        mySecond,
-                        myTotal: myFirst + mySecond,
-                        oppFirst,
-                        oppSecond,
-                        oppTotal: oppFirst + oppSecond,
-                        memo: memoVal,
-                        createdAt: now,
-                        createdBy: currentUserId || 'anonymous'
-                    };
+                    const savePromises = recordsToSave.map(record => saveMatchToCloud(record));
+                    const results = await Promise.all(savePromises);
+                    
+                    if (results.some(res => res === false)) {
+                        return;
+                    }
 
-                    const success = await saveMatchToCloud(newRecord);
-                    if (!success) return;
-
-                    lastSeenMatchTime = now;
+                    lastSeenMatchTime = Date.now();
                     const badge = document.getElementById('unread-badge');
                     if (badge) badge.classList.add('hidden');
                     await savePrivateSettingsToCloud({ lastSeenMatchTime });
 
-                    document.getElementById('match-type').value = '';
-                    document.getElementById('opponent-name').value = '';
-                    document.getElementById('my-first').value = '';
-                    document.getElementById('my-second').value = '';
-                    document.getElementById('opp-first').value = '';
-                    document.getElementById('opp-second').value = '';
-                    document.getElementById('match-memo').value = '';
-                    document.getElementById('my-total-display').textContent = '0';
-                    document.getElementById('opp-total-display').textContent = '0';
-                    document.getElementById('form-opp-team-label').textContent = '相手チーム';
-                    const previewEl = document.getElementById('live-result-preview');
+                    const container = document.getElementById('score-entries-container');
+                    const firstBlock = document.getElementById('entry-block-0');
+                    container.innerHTML = '';
+                    container.appendChild(firstBlock);
+                    
+                    firstBlock.querySelectorAll('input[type="text"], input[type="number"], textarea').forEach(input => input.value = '');
+                    const myTotalDisplay = firstBlock.querySelector(`#my-total-display-0`);
+                    const oppTotalDisplay = firstBlock.querySelector(`#opp-total-display-0`);
+                    const oppLabel = firstBlock.querySelector(`#form-opp-team-label-0`);
+                    if (myTotalDisplay) myTotalDisplay.textContent = '0';
+                    if (oppTotalDisplay) oppTotalDisplay.textContent = '0';
+                    if (oppLabel) oppLabel.textContent = '相手チーム';
+                    
+                    const previewEl = firstBlock.querySelector(`#live-result-preview-0`);
                     if (previewEl) {
                         previewEl.textContent = 'DRAW';
                         previewEl.className = 'px-2 py-0.5 rounded bg-white/10 text-gray-200';
                     }
+                    
+                    updateRemoveButtons();
+                    applyQuickDate('today', 0);
 
-                    showToast('試合結果を登録しました！');
+                    showToast(`${recordsToSave.length}件の試合結果を登録しました！`);
                 });
             }
 
@@ -1438,6 +1576,8 @@
         window.changeMatchFilter = changeMatchFilter;
         window.copyUserId = copyUserId;
         window.deleteMatchRecord = deleteMatchRecord;
+        window.addScoreEntry = addScoreEntry;
+        window.removeScoreEntry = removeScoreEntry;
 
         // アプリ起動処理
         function bootstrapApp() {
@@ -1445,9 +1585,9 @@
                 lucide.createIcons();
             }
 
-            applyQuickDate('today');
+            applyQuickDate('today', 0);
             applySettingsToUI();
-            setupScoreLiveCalculation();
+            setupScoreLiveCalculation(0);
             setupFormHandlers();
             renderMatchList();
             initCloudSync();
