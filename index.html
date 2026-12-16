@@ -579,23 +579,49 @@
                     <div class="flex items-center justify-between border-b border-gray-100 pb-2">
                         <h3 class="text-sm font-bold text-navy-900 flex items-center gap-1.5">
                             <i data-lucide="key" class="w-4 h-4 text-orange-500"></i>
-                            管理者・編集パスワード設定（全員共有）
+                            管理者・編集パスワード変更
                         </h3>
-                        <button type="button" onclick="togglePasswordVisibility('setting-password-container', this)" class="text-gray-400 hover:text-orange-500 transition-colors p-1 active:scale-95" title="パスワードの表示/非表示">
-                            <i data-lucide="eye" class="w-4 h-4 icon-eye"></i>
-                            <i data-lucide="eye-off" class="w-4 h-4 icon-eye-off hidden"></i>
-                        </button>
                     </div>
                     <p class="text-xs text-gray-500 leading-relaxed">
-                        「予定」「連絡」「設定」を変更するための共通パスワード（6桁の数字）です。
+                        パスワードを変更する場合は、現在のパスワードと新しいパスワード（6桁の数字）を入力してください。設定だけを保存する場合は空欄のままで構いません。
                     </p>
-                    <div id="setting-password-container" class="flex justify-between gap-1.5">
-                        <input type="password" maxlength="1" pattern="[0-9]*" inputmode="numeric" class="pin-input-setting w-full h-12 text-center text-xl font-bold bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-all text-gray-800">
-                        <input type="password" maxlength="1" pattern="[0-9]*" inputmode="numeric" class="pin-input-setting w-full h-12 text-center text-xl font-bold bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-all text-gray-800">
-                        <input type="password" maxlength="1" pattern="[0-9]*" inputmode="numeric" class="pin-input-setting w-full h-12 text-center text-xl font-bold bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-all text-gray-800">
-                        <input type="password" maxlength="1" pattern="[0-9]*" inputmode="numeric" class="pin-input-setting w-full h-12 text-center text-xl font-bold bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-all text-gray-800">
-                        <input type="password" maxlength="1" pattern="[0-9]*" inputmode="numeric" class="pin-input-setting w-full h-12 text-center text-xl font-bold bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-all text-gray-800">
-                        <input type="password" maxlength="1" pattern="[0-9]*" inputmode="numeric" class="pin-input-setting w-full h-12 text-center text-xl font-bold bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-all text-gray-800">
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <div class="flex items-center justify-between mb-1.5">
+                                <label class="block text-xs font-bold text-gray-600">現在のパスワード</label>
+                                <button type="button" onclick="togglePasswordVisibility('setting-current-password-container', this)" class="text-gray-400 hover:text-orange-500 transition-colors p-1 active:scale-95" title="パスワードの表示/非表示">
+                                    <i data-lucide="eye" class="w-4 h-4 icon-eye"></i>
+                                    <i data-lucide="eye-off" class="w-4 h-4 icon-eye-off hidden"></i>
+                                </button>
+                            </div>
+                            <div id="setting-current-password-container" class="flex justify-between gap-1.5">
+                                <input type="password" maxlength="1" pattern="[0-9]*" inputmode="numeric" class="pin-input-setting-current w-full h-12 text-center text-xl font-bold bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-all text-gray-800">
+                                <input type="password" maxlength="1" pattern="[0-9]*" inputmode="numeric" class="pin-input-setting-current w-full h-12 text-center text-xl font-bold bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-all text-gray-800">
+                                <input type="password" maxlength="1" pattern="[0-9]*" inputmode="numeric" class="pin-input-setting-current w-full h-12 text-center text-xl font-bold bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-all text-gray-800">
+                                <input type="password" maxlength="1" pattern="[0-9]*" inputmode="numeric" class="pin-input-setting-current w-full h-12 text-center text-xl font-bold bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-all text-gray-800">
+                                <input type="password" maxlength="1" pattern="[0-9]*" inputmode="numeric" class="pin-input-setting-current w-full h-12 text-center text-xl font-bold bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-all text-gray-800">
+                                <input type="password" maxlength="1" pattern="[0-9]*" inputmode="numeric" class="pin-input-setting-current w-full h-12 text-center text-xl font-bold bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-all text-gray-800">
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex items-center justify-between mb-1.5">
+                                <label class="block text-xs font-bold text-gray-600">新しいパスワード</label>
+                                <button type="button" onclick="togglePasswordVisibility('setting-new-password-container', this)" class="text-gray-400 hover:text-orange-500 transition-colors p-1 active:scale-95" title="パスワードの表示/非表示">
+                                    <i data-lucide="eye" class="w-4 h-4 icon-eye"></i>
+                                    <i data-lucide="eye-off" class="w-4 h-4 icon-eye-off hidden"></i>
+                                </button>
+                            </div>
+                            <div id="setting-new-password-container" class="flex justify-between gap-1.5">
+                                <input type="password" maxlength="1" pattern="[0-9]*" inputmode="numeric" class="pin-input-setting-new w-full h-12 text-center text-xl font-bold bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-all text-gray-800">
+                                <input type="password" maxlength="1" pattern="[0-9]*" inputmode="numeric" class="pin-input-setting-new w-full h-12 text-center text-xl font-bold bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-all text-gray-800">
+                                <input type="password" maxlength="1" pattern="[0-9]*" inputmode="numeric" class="pin-input-setting-new w-full h-12 text-center text-xl font-bold bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-all text-gray-800">
+                                <input type="password" maxlength="1" pattern="[0-9]*" inputmode="numeric" class="pin-input-setting-new w-full h-12 text-center text-xl font-bold bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-all text-gray-800">
+                                <input type="password" maxlength="1" pattern="[0-9]*" inputmode="numeric" class="pin-input-setting-new w-full h-12 text-center text-xl font-bold bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-all text-gray-800">
+                                <input type="password" maxlength="1" pattern="[0-9]*" inputmode="numeric" class="pin-input-setting-new w-full h-12 text-center text-xl font-bold bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-all text-gray-800">
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -1382,13 +1408,11 @@
             if (schedInput) schedInput.value = appSettings.urls.schedule || '';
             if (tacticsInput) tacticsInput.value = appSettings.urls.tactics || '';
             
-            const passInputs = document.querySelectorAll('.pin-input-setting');
-            const currentPass = appSettings.editPassword || '904293';
-            if (passInputs.length === 6) {
-                for (let i = 0; i < 6; i++) {
-                    passInputs[i].value = currentPass[i] || '';
-                }
-            }
+            // パスワード入力欄はセキュリティと使いやすさのため空にしておく
+            const currentPassInputs = document.querySelectorAll('.pin-input-setting-current');
+            const newPassInputs = document.querySelectorAll('.pin-input-setting-new');
+            currentPassInputs.forEach(input => input.value = '');
+            newPassInputs.forEach(input => input.value = '');
 
             const badgeSchedule = document.getElementById('badge-schedule');
             const badgeTactics = document.getElementById('badge-tactics');
@@ -2211,13 +2235,26 @@
                         const scheduleUrl = document.getElementById('setting-url-schedule').value.trim();
                         const tacticsUrl = document.getElementById('setting-url-tactics').value.trim();
                         
-                        const passInputs = document.querySelectorAll('.pin-input-setting');
-                        let editPassword = '';
-                        passInputs.forEach(input => editPassword += input.value);
+                        const currentPassInputs = document.querySelectorAll('.pin-input-setting-current');
+                        let currentPassword = '';
+                        currentPassInputs.forEach(input => currentPassword += input.value);
                         
-                        if (editPassword.length !== 6) {
-                            showToast('パスワードは6桁の数字を入力してください');
-                            return;
+                        const newPassInputs = document.querySelectorAll('.pin-input-setting-new');
+                        let newPassword = '';
+                        newPassInputs.forEach(input => newPassword += input.value);
+                        
+                        let passwordToSave = appSettings.editPassword || '904293';
+                        
+                        if (currentPassword.length > 0 || newPassword.length > 0) {
+                            if (currentPassword !== passwordToSave) {
+                                showToast('現在のパスワードが間違っています');
+                                return;
+                            }
+                            if (newPassword.length !== 6) {
+                                showToast('新しいパスワードは6桁の数字を入力してください');
+                                return;
+                            }
+                            passwordToSave = newPassword;
                         }
 
                         const updateData = {
@@ -2225,13 +2262,17 @@
                                 schedule: scheduleUrl,
                                 tactics: tacticsUrl
                             },
-                            editPassword: editPassword
+                            editPassword: passwordToSave
                         };
 
                         const success = await saveSharedSettingsToCloud(updateData);
                         if (success) {
                             appSettings.urls = updateData.urls;
                             appSettings.editPassword = updateData.editPassword;
+                            
+                            currentPassInputs.forEach(input => input.value = '');
+                            newPassInputs.forEach(input => input.value = '');
+                            
                             applySettingsToUI();
                             showToast('設定を保存しました');
                         }
@@ -2274,7 +2315,8 @@
             }
 
             setupPinInputs('modal-password-container', 'pin-input-modal');
-            setupPinInputs('setting-password-container', 'pin-input-setting');
+            setupPinInputs('setting-current-password-container', 'pin-input-setting-current');
+            setupPinInputs('setting-new-password-container', 'pin-input-setting-new');
 
             applyQuickDate('today', 0);
             applySettingsToUI();
