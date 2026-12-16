@@ -76,6 +76,38 @@
         </div>
     </div>
 
+    <!-- パスワード認証モーダル -->
+    <div id="password-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-black/50 backdrop-blur-sm transition-opacity opacity-0">
+        <div class="bg-white w-11/12 max-w-sm rounded-2xl shadow-xl border border-gray-100 p-5 transform scale-95 transition-transform duration-200">
+            <div class="flex items-center justify-between mb-2">
+                <h3 class="text-base font-bold text-navy-900 flex items-center gap-2">
+                    <i data-lucide="lock" class="w-5 h-5 text-orange-500"></i>
+                    管理者パスワード
+                </h3>
+                <button type="button" id="modal-eye-btn" onclick="togglePasswordVisibility('modal-password-container', this)" class="text-gray-400 hover:text-orange-500 transition-colors p-1 active:scale-95" title="パスワードの表示/非表示">
+                    <i data-lucide="eye" class="w-4 h-4 icon-eye"></i>
+                    <i data-lucide="eye-off" class="w-4 h-4 icon-eye-off hidden"></i>
+                </button>
+            </div>
+            <p class="text-xs text-gray-500 mb-4 leading-relaxed">
+                チームの予定や連絡を編集するための共通パスワード（6桁の数字）を入力してください。
+            </p>
+            <div id="modal-password-container" class="flex justify-between gap-1.5 mb-2">
+                <input type="password" maxlength="1" pattern="[0-9]*" inputmode="numeric" class="pin-input-modal w-full h-12 text-center text-xl font-bold bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-all text-gray-800 disabled:bg-gray-200 disabled:text-gray-400 disabled:cursor-not-allowed">
+                <input type="password" maxlength="1" pattern="[0-9]*" inputmode="numeric" class="pin-input-modal w-full h-12 text-center text-xl font-bold bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-all text-gray-800 disabled:bg-gray-200 disabled:text-gray-400 disabled:cursor-not-allowed">
+                <input type="password" maxlength="1" pattern="[0-9]*" inputmode="numeric" class="pin-input-modal w-full h-12 text-center text-xl font-bold bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-all text-gray-800 disabled:bg-gray-200 disabled:text-gray-400 disabled:cursor-not-allowed">
+                <input type="password" maxlength="1" pattern="[0-9]*" inputmode="numeric" class="pin-input-modal w-full h-12 text-center text-xl font-bold bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-all text-gray-800 disabled:bg-gray-200 disabled:text-gray-400 disabled:cursor-not-allowed">
+                <input type="password" maxlength="1" pattern="[0-9]*" inputmode="numeric" class="pin-input-modal w-full h-12 text-center text-xl font-bold bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-all text-gray-800 disabled:bg-gray-200 disabled:text-gray-400 disabled:cursor-not-allowed">
+                <input type="password" maxlength="1" pattern="[0-9]*" inputmode="numeric" class="pin-input-modal w-full h-12 text-center text-xl font-bold bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-all text-gray-800 disabled:bg-gray-200 disabled:text-gray-400 disabled:cursor-not-allowed">
+            </div>
+            <p id="password-error-msg" class="text-xs text-rose-500 font-bold hidden mb-3 text-center">パスワードが間違っています</p>
+            <div class="flex justify-end gap-2 mt-2">
+                <button type="button" onclick="closePasswordModal()" class="px-4 py-2 text-xs font-bold text-gray-500 bg-gray-100 rounded-lg hover:bg-gray-200 active:scale-95 transition-all">キャンセル</button>
+                <button type="button" id="modal-submit-btn" onclick="submitPasswordModal()" class="px-4 py-2 text-xs font-bold text-white bg-orange-500 rounded-lg shadow-sm hover:bg-orange-600 active:scale-95 transition-all disabled:opacity-50 disabled:active:scale-100 disabled:cursor-not-allowed">認証する</button>
+            </div>
+        </div>
+    </div>
+
     <!-- ヘッダー -->
     <header class="bg-navy-900 text-white p-4 sticky top-0 z-40 shadow-md flex justify-between items-center h-[72px]">
         <div class="cursor-pointer" onclick="switchTab('home')">
@@ -157,6 +189,73 @@
                             <span class="w-1 h-3.5 bg-orange-500/40 transform -skew-x-12 rounded-xs"></span>
                         </div>
                     </div>
+                </div>
+            </section>
+
+            <!-- 今日の練習予定セクション -->
+            <section class="bg-white/90 backdrop-blur-md rounded-2xl p-5 shadow-sm border border-white/60 relative group">
+                <div class="flex justify-between items-center mb-1">
+                    <h2 class="text-sm font-bold text-navy-800 flex items-center gap-2 bg-adaptive-text transition-colors">
+                        <i data-lucide="calendar-check-2" class="w-4 h-4 text-orange-500"></i>
+                        今日の予定 <span id="today-date-display" class="text-xs text-gray-500 font-normal ml-1"></span>
+                    </h2>
+                    <button type="button" onclick="togglePracticeEdit()" class="text-xs font-bold text-orange-500 hover:text-orange-600 bg-orange-50 px-2.5 py-1 rounded-md transition-colors active:scale-95">
+                        予定を更新
+                    </button>
+                </div>
+                <p class="text-[10px] text-gray-400 mb-3 ml-6">※予定は翌日になると自動的に「未定」にリセットされます</p>
+
+                <!-- 表示モード -->
+                <div id="practice-display" class="flex items-center gap-3">
+                    <div id="practice-badge" class="px-3 py-1.5 rounded-lg text-sm font-black text-white bg-gray-300 shadow-sm shrink-0">
+                        未定
+                    </div>
+                    <div id="practice-memo-display" class="text-sm text-gray-600 font-medium truncate flex-1">
+                        未設定です
+                    </div>
+                </div>
+
+                <!-- 編集モード -->
+                <div id="practice-edit" class="hidden mt-3 space-y-3 pt-3 border-t border-gray-100">
+                    <div class="grid grid-cols-4 gap-1.5">
+                        <button type="button" onclick="selectPracticeStatus('off')" id="btn-prac-off" class="prac-status-btn py-2 text-xs font-bold rounded-lg border border-gray-200 text-gray-500 bg-white transition-all active:scale-95">OFF</button>
+                        <button type="button" onclick="selectPracticeStatus('out')" id="btn-prac-out" class="prac-status-btn py-2 text-xs font-bold rounded-lg border border-gray-200 text-gray-500 bg-white transition-all active:scale-95">外練</button>
+                        <button type="button" onclick="selectPracticeStatus('in')" id="btn-prac-in" class="prac-status-btn py-2 text-xs font-bold rounded-lg border border-gray-200 text-gray-500 bg-white transition-all active:scale-95">中練</button>
+                        <button type="button" onclick="selectPracticeStatus('meeting')" id="btn-prac-meeting" class="prac-status-btn py-2 text-[10px] sm:text-[11px] font-bold rounded-lg border border-gray-200 text-gray-500 bg-white transition-all active:scale-95 tracking-tighter">ミーティング</button>
+                    </div>
+                    <input type="text" id="practice-memo-input" placeholder="例: 16:00~ グラウンド集合" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium text-gray-800 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-all">
+                    <div class="flex justify-end gap-2 pt-1">
+                        <button type="button" onclick="togglePracticeEdit()" class="px-4 py-2 text-xs font-bold text-gray-500 bg-gray-100 rounded-lg hover:bg-gray-200 active:scale-95 transition-all">キャンセル</button>
+                        <button type="button" onclick="savePracticeStatus()" class="px-4 py-2 text-xs font-bold text-white bg-orange-500 rounded-lg shadow-sm hover:bg-orange-600 active:scale-95 transition-all">保存して共有</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- チーム連絡板セクション -->
+            <section class="bg-white/90 backdrop-blur-md rounded-2xl p-5 shadow-sm border border-white/60 relative">
+                <div class="flex justify-between items-center mb-1">
+                    <h2 class="text-sm font-bold text-navy-800 flex items-center gap-2 bg-adaptive-text transition-colors">
+                        <i data-lucide="megaphone" class="w-4 h-4 text-orange-500"></i>
+                        チーム連絡板
+                    </h2>
+                    <button type="button" onclick="toggleNoticeInput()" class="text-xs font-bold text-orange-500 hover:text-orange-600 bg-orange-50 px-2.5 py-1 rounded-md transition-colors active:scale-95">
+                        連絡を追加
+                    </button>
+                </div>
+                <p class="text-[10px] text-gray-400 mb-3 ml-6">※投稿から1週間が経過した連絡は自動的に削除されます</p>
+
+                <!-- 連絡入力フォーム (初期非表示) -->
+                <div id="notice-input-area" class="hidden mb-4 p-3 bg-gray-50 rounded-xl border border-gray-200">
+                    <textarea id="notice-text-input" rows="2" placeholder="みんなへの連絡事項を入力..." class="w-full px-3 py-2 bg-white border border-gray-200 rounded-lg text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-orange-500 mb-2"></textarea>
+                    <div class="flex justify-end gap-2">
+                        <button type="button" onclick="toggleNoticeInput()" class="px-3 py-1.5 text-xs font-bold text-gray-500 bg-gray-100 rounded-lg hover:bg-gray-200 transition-all">キャンセル</button>
+                        <button type="button" onclick="saveNotice()" class="px-3 py-1.5 text-xs font-bold text-white bg-orange-500 rounded-lg shadow-sm hover:bg-orange-600 transition-all">送信</button>
+                    </div>
+                </div>
+
+                <!-- 連絡リスト -->
+                <div id="notice-list-container" class="space-y-2.5 max-h-[250px] overflow-y-auto pr-1">
+                    <div class="text-center text-xs text-gray-400 py-4">連絡事項を読み込み中...</div>
                 </div>
             </section>
 
@@ -473,6 +572,31 @@
                     </div>
                 </div>
 
+                <!-- 編集・管理者パスワード設定 -->
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 space-y-4">
+                    <div class="flex items-center justify-between border-b border-gray-100 pb-2">
+                        <h3 class="text-sm font-bold text-navy-900 flex items-center gap-1.5">
+                            <i data-lucide="key" class="w-4 h-4 text-orange-500"></i>
+                            管理者・編集パスワード設定（全員共有）
+                        </h3>
+                        <button type="button" onclick="togglePasswordVisibility('setting-password-container', this)" class="text-gray-400 hover:text-orange-500 transition-colors p-1 active:scale-95" title="パスワードの表示/非表示">
+                            <i data-lucide="eye" class="w-4 h-4 icon-eye"></i>
+                            <i data-lucide="eye-off" class="w-4 h-4 icon-eye-off hidden"></i>
+                        </button>
+                    </div>
+                    <p class="text-xs text-gray-500 leading-relaxed">
+                        「予定」「連絡」「設定」を変更するための共通パスワード（6桁の数字）です。
+                    </p>
+                    <div id="setting-password-container" class="flex justify-between gap-1.5">
+                        <input type="password" maxlength="1" pattern="[0-9]*" inputmode="numeric" class="pin-input-setting w-full h-12 text-center text-xl font-bold bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-all text-gray-800">
+                        <input type="password" maxlength="1" pattern="[0-9]*" inputmode="numeric" class="pin-input-setting w-full h-12 text-center text-xl font-bold bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-all text-gray-800">
+                        <input type="password" maxlength="1" pattern="[0-9]*" inputmode="numeric" class="pin-input-setting w-full h-12 text-center text-xl font-bold bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-all text-gray-800">
+                        <input type="password" maxlength="1" pattern="[0-9]*" inputmode="numeric" class="pin-input-setting w-full h-12 text-center text-xl font-bold bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-all text-gray-800">
+                        <input type="password" maxlength="1" pattern="[0-9]*" inputmode="numeric" class="pin-input-setting w-full h-12 text-center text-xl font-bold bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-all text-gray-800">
+                        <input type="password" maxlength="1" pattern="[0-9]*" inputmode="numeric" class="pin-input-setting w-full h-12 text-center text-xl font-bold bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-all text-gray-800">
+                    </div>
+                </div>
+
                 <button type="submit" class="w-full py-3.5 bg-navy-900 hover:bg-navy-800 text-white font-bold text-sm rounded-xl shadow-md flex items-center justify-center gap-2 transition-all active:scale-95">
                     <i data-lucide="save" class="w-4 h-4"></i>
                     設定を保存する
@@ -575,16 +699,24 @@
             urls: {
                 schedule: 'https://tdjhs-handball.github.io/handball-calendar/',
                 tactics: ''
-            }
+            },
+            todayPractice: null,
+            editPassword: '904293'
         };
 
         let appSettings = JSON.parse(JSON.stringify(defaultSettings));
         let matchRecords = [];
+        let noticeRecords = [];
         let matchSortOrder = 'createdAt-desc';
         let matchFilter = 'all';
         let pendingDeleteId = null;
         let isInitialMatchLoad = true;
         let connectionTimeoutTimer = null;
+
+        // パスワードロックアウト管理用
+        let passwordAttempts = 0;
+        let lockoutUntil = 0;
+        let lockoutTimer = null;
 
         // 最後に「試合スコア」画面を開いた時刻（未読ベル判定用）
         let lastSeenMatchTime = 0;
@@ -648,6 +780,7 @@
         let unsubSettings = null;
         let unsubPrivateSettings = null;
         let unsubMatches = null;
+        let unsubNotices = null;
 
         function subscribeToTeamData() {
             if (!currentUser || !db) return;
@@ -655,18 +788,28 @@
             if (unsubSettings) unsubSettings();
             if (unsubPrivateSettings) unsubPrivateSettings();
             if (unsubMatches) unsubMatches();
+            if (unsubNotices) unsubNotices();
 
             // 1. チーム共有設定（ショートカットURLなど）
             const settingsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'team_portal');
             unsubSettings = onSnapshot(settingsDocRef, (docSnap) => {
                 if (docSnap.exists()) {
                     const data = docSnap.data();
-                    if (data && data.urls) {
-                        appSettings.urls = {
-                            schedule: data.urls.schedule || '',
-                            tactics: data.urls.tactics || ''
-                        };
+                    if (data) {
+                        if (data.urls) {
+                            appSettings.urls = {
+                                schedule: data.urls.schedule || '',
+                                tactics: data.urls.tactics || ''
+                            };
+                        }
+                        if (data.todayPractice !== undefined) {
+                            appSettings.todayPractice = data.todayPractice;
+                        }
+                        if (data.editPassword !== undefined) {
+                            appSettings.editPassword = data.editPassword;
+                        }
                         applySettingsToUI();
+                        renderTodayPractice();
                     }
                 }
             }, (error) => {
@@ -719,6 +862,31 @@
                 console.error('試合データの取得エラー:', error);
                 updateSyncStatusUI('error', 'データベースの読み取り権限エラー（Firestoreのルールを確認してください）');
             });
+
+            // 4. 連絡・掲示板データ
+            const noticesColRef = collection(db, 'artifacts', appId, 'public', 'data', 'notices');
+            let isInitialNoticeLoad = true;
+            unsubNotices = onSnapshot(noticesColRef, (snapshot) => {
+                const records = [];
+                snapshot.forEach((docItem) => {
+                    records.push(docItem.data());
+                });
+
+                if (!isInitialNoticeLoad) {
+                    snapshot.docChanges().forEach((change) => {
+                        if (change.type === 'added') {
+                            showNotificationBar('新しい連絡が追加されました！');
+                        }
+                    });
+                }
+
+                noticeRecords = records;
+                renderNoticeList();
+                cleanupOldNotices(); // 古い連絡の自動削除処理を実行
+                isInitialNoticeLoad = false;
+            }, (error) => {
+                console.error('連絡データの取得エラー:', error);
+            });
         }
 
         function updateUnreadBadge() {
@@ -746,7 +914,7 @@
         // ==========================================
         // Firestore 書き込み処理 (すべて async)
         // ==========================================
-        async function saveSharedSettingsToCloud(urls) {
+        async function saveSharedSettingsToCloud(updateData) {
             if (!currentUser || !db) {
                 showToast('未接続のため保存できません');
                 return false;
@@ -754,7 +922,7 @@
             try {
                 const settingsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'team_portal');
                 await setDoc(settingsDocRef, {
-                    urls,
+                    ...updateData,
                     updatedAt: Date.now(),
                     updatedBy: currentUserId
                 }, { merge: true });
@@ -826,8 +994,170 @@
         }
 
         // ==========================================
-        // 通知・トースト・同期ステータス表示ヘルパー
+        // 通知・トースト・パスワード・同期ステータス表示ヘルパー
         // ==========================================
+        
+        let isEditAuthenticated = false;
+        let pendingAuthCallback = null;
+
+        function checkLockoutStatus() {
+            const errMsg = document.getElementById('password-error-msg');
+            const inputs = document.querySelectorAll('.pin-input-modal');
+            const submitBtn = document.getElementById('modal-submit-btn');
+
+            if (Date.now() < lockoutUntil) {
+                const remainingSeconds = Math.ceil((lockoutUntil - Date.now()) / 1000);
+                const minutes = Math.floor(remainingSeconds / 60);
+                const seconds = remainingSeconds % 60;
+                errMsg.textContent = `7回連続で間違えたためロック中です（解除まで ${minutes}分${seconds}秒）`;
+                errMsg.classList.remove('hidden');
+                inputs.forEach(input => input.disabled = true);
+                if (submitBtn) submitBtn.disabled = true;
+                
+                if (!lockoutTimer) {
+                    lockoutTimer = setInterval(() => {
+                        checkLockoutStatus();
+                    }, 1000);
+                }
+                return true;
+            } else {
+                if (lockoutTimer) {
+                    clearInterval(lockoutTimer);
+                    lockoutTimer = null;
+                }
+                if (passwordAttempts >= 7) {
+                    passwordAttempts = 0; // ロック時間が終了したら回数をリセット
+                    if (errMsg) errMsg.classList.add('hidden');
+                }
+                inputs.forEach(input => input.disabled = false);
+                if (submitBtn) submitBtn.disabled = false;
+                return false;
+            }
+        }
+
+        function togglePasswordVisibility(containerId, btnEl) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            const inputs = container.querySelectorAll('input');
+            
+            if (inputs.length > 0) {
+                const isHidden = inputs[0].type === 'password';
+                const newType = isHidden ? 'text' : 'password';
+                inputs.forEach(input => input.type = newType);
+                
+                const iconEye = btnEl.querySelector('.icon-eye');
+                const iconEyeOff = btnEl.querySelector('.icon-eye-off');
+                
+                if (iconEye && iconEyeOff) {
+                    if (isHidden) {
+                        iconEye.classList.add('hidden');
+                        iconEyeOff.classList.remove('hidden');
+                    } else {
+                        iconEye.classList.remove('hidden');
+                        iconEyeOff.classList.add('hidden');
+                    }
+                }
+            }
+        }
+
+        function requirePasswordAuth(callback) {
+            if (isEditAuthenticated) {
+                callback();
+                return;
+            }
+            pendingAuthCallback = callback;
+            const modal = document.getElementById('password-modal');
+            const inputs = document.querySelectorAll('.pin-input-modal');
+            const errMsg = document.getElementById('password-error-msg');
+            if (!modal || inputs.length === 0 || !errMsg) return;
+
+            inputs.forEach(input => input.value = '');
+            if (passwordAttempts < 7) {
+                errMsg.classList.add('hidden');
+            }
+            
+            checkLockoutStatus();
+
+            modal.classList.remove('hidden');
+            
+            requestAnimationFrame(() => {
+                modal.classList.remove('opacity-0');
+                modal.firstElementChild.classList.remove('scale-95');
+            });
+            
+            if (Date.now() >= lockoutUntil) {
+                setTimeout(() => inputs[0].focus(), 100);
+            }
+        }
+
+        function closePasswordModal() {
+            const modal = document.getElementById('password-modal');
+            if (!modal) return;
+            
+            if (lockoutTimer) {
+                clearInterval(lockoutTimer);
+                lockoutTimer = null;
+            }
+
+            modal.classList.add('opacity-0');
+            modal.firstElementChild.classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                pendingAuthCallback = null;
+                
+                // パスワードの表示状態をリセット
+                const inputs = document.querySelectorAll('.pin-input-modal');
+                inputs.forEach(input => input.type = 'password');
+                const eyeBtn = document.getElementById('modal-eye-btn');
+                if (eyeBtn) {
+                    const iconEye = eyeBtn.querySelector('.icon-eye');
+                    const iconEyeOff = eyeBtn.querySelector('.icon-eye-off');
+                    if (iconEye && iconEyeOff) {
+                        iconEye.classList.remove('hidden');
+                        iconEyeOff.classList.add('hidden');
+                    }
+                }
+            }, 200);
+        }
+
+        function submitPasswordModal() {
+            if (checkLockoutStatus()) return; // ロック中なら弾く
+
+            const inputs = document.querySelectorAll('.pin-input-modal');
+            const errMsg = document.getElementById('password-error-msg');
+            if (inputs.length === 0 || !errMsg) return;
+            
+            let pass = '';
+            inputs.forEach(input => pass += input.value);
+            
+            const correctPass = appSettings.editPassword || '904293';
+            
+            if (pass === correctPass) {
+                // 正解
+                passwordAttempts = 0;
+                lockoutUntil = 0;
+                isEditAuthenticated = true;
+                closePasswordModal();
+                if (pendingAuthCallback) {
+                    pendingAuthCallback();
+                }
+            } else {
+                // 不正解
+                passwordAttempts++;
+                if (passwordAttempts >= 7) {
+                    // 7回間違えたら2分(120秒)ロックする
+                    lockoutUntil = Date.now() + 2 * 60 * 1000;
+                    checkLockoutStatus();
+                } else {
+                    // 忠告文を表示
+                    errMsg.textContent = `パスワードが間違っています。（あと ${7 - passwordAttempts}回間違えると2分間ロックされます）`;
+                    errMsg.classList.remove('hidden');
+                    inputs.forEach(input => input.value = '');
+                    inputs[0].focus();
+                }
+            }
+        }
+
         function updateSyncStatusUI(status, detailText) {
             if (connectionTimeoutTimer && (status === 'connected' || status === 'error')) {
                 clearTimeout(connectionTimeoutTimer);
@@ -951,6 +1281,47 @@
             }
         }
 
+        function setupPinInputs(containerId, inputClass) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            const inputs = container.querySelectorAll('.' + inputClass);
+            inputs.forEach((input, index) => {
+                input.addEventListener('input', (e) => {
+                    input.value = input.value.replace(/[^0-9]/g, '');
+                    if (input.value && index < inputs.length - 1) {
+                        inputs[index + 1].focus();
+                    }
+                });
+                input.addEventListener('keydown', (e) => {
+                    if (e.key === 'Backspace' && !input.value && index > 0) {
+                        inputs[index - 1].focus();
+                        inputs[index - 1].value = '';
+                    } else if (e.key === 'Enter') {
+                        if (inputClass === 'pin-input-modal') {
+                            submitPasswordModal();
+                        }
+                    }
+                });
+                input.addEventListener('paste', (e) => {
+                    e.preventDefault();
+                    const pasteData = (e.clipboardData || window.clipboardData).getData('text').replace(/[^0-9]/g, '');
+                    if (!pasteData) return;
+                    let i = index;
+                    let c = 0;
+                    while(i < inputs.length && c < pasteData.length) {
+                        inputs[i].value = pasteData[c];
+                        i++;
+                        c++;
+                    }
+                    if (i < inputs.length) {
+                        inputs[i].focus();
+                    } else {
+                        inputs[inputs.length-1].focus();
+                    }
+                });
+            });
+        }
+
         // ==========================================
         // UI 反映・背景色・タブ切り替え
         // ==========================================
@@ -1005,8 +1376,17 @@
 
             const schedInput = document.getElementById('setting-url-schedule');
             const tacticsInput = document.getElementById('setting-url-tactics');
+            
             if (schedInput) schedInput.value = appSettings.urls.schedule || '';
             if (tacticsInput) tacticsInput.value = appSettings.urls.tactics || '';
+            
+            const passInputs = document.querySelectorAll('.pin-input-setting');
+            const currentPass = appSettings.editPassword || '904293';
+            if (passInputs.length === 6) {
+                for (let i = 0; i < 6; i++) {
+                    passInputs[i].value = currentPass[i] || '';
+                }
+            }
 
             const badgeSchedule = document.getElementById('badge-schedule');
             const badgeTactics = document.getElementById('badge-tactics');
@@ -1016,6 +1396,280 @@
             if (badgeTactics) {
                 badgeTactics.classList.toggle('hidden', !appSettings.urls.tactics);
             }
+        }
+
+        let editingPracticeStatus = 'off';
+
+        function renderTodayPractice() {
+            const todayStr = getLocalISODate(new Date());
+            
+            const parts = todayStr.split('-');
+            const year = parseInt(parts[0], 10);
+            const month = parseInt(parts[1], 10);
+            const day = parseInt(parts[2], 10);
+            const dateObj = new Date(year, month - 1, day);
+            const weekdays = ['日', '月', '火', '水', '木', '金', '土'];
+            const w = weekdays[dateObj.getDay()];
+            
+            const dateDisplay = document.getElementById('today-date-display');
+            if (dateDisplay) {
+                dateDisplay.textContent = `(${month}/${day} ${w})`;
+            }
+
+            const badge = document.getElementById('practice-badge');
+            const memoDisp = document.getElementById('practice-memo-display');
+            const memoInput = document.getElementById('practice-memo-input');
+            
+            let status = 'tbd';
+            let memo = '未設定です';
+
+            // 設定されている予定が「今日」のものなら表示する
+            if (appSettings.todayPractice && appSettings.todayPractice.date === todayStr) {
+                status = appSettings.todayPractice.status;
+                memo = appSettings.todayPractice.memo || 'メモなし';
+            }
+
+            if (badge && memoDisp) {
+                memoDisp.textContent = memo;
+                
+                badge.className = 'px-3 py-1.5 rounded-lg text-sm font-black text-white shadow-sm shrink-0';
+                
+                if (status === 'off') {
+                    badge.textContent = 'OFF';
+                    badge.classList.add('bg-rose-500');
+                } else if (status === 'out') {
+                    badge.textContent = '外練';
+                    badge.classList.add('bg-orange-500');
+                } else if (status === 'in') {
+                    badge.textContent = '中練';
+                    badge.classList.add('bg-blue-500');
+                } else if (status === 'meeting') {
+                    badge.textContent = 'ミーティング';
+                    badge.classList.add('bg-purple-500');
+                } else {
+                    badge.textContent = '未定';
+                    badge.classList.add('bg-gray-400');
+                    memoDisp.textContent = '予定を更新してください';
+                }
+            }
+            
+            if (memoInput && status !== 'tbd') {
+                memoInput.value = appSettings.todayPractice?.memo || '';
+                editingPracticeStatus = status;
+            } else if (memoInput) {
+                memoInput.value = '';
+                editingPracticeStatus = 'off';
+            }
+            selectPracticeStatus(editingPracticeStatus);
+        }
+
+        function togglePracticeEdit() {
+            const display = document.getElementById('practice-display');
+            const edit = document.getElementById('practice-edit');
+            if (!display || !edit) return;
+
+            if (edit.classList.contains('hidden')) {
+                requirePasswordAuth(() => {
+                    display.classList.add('hidden');
+                    edit.classList.remove('hidden');
+                    selectPracticeStatus(editingPracticeStatus);
+                });
+            } else {
+                edit.classList.add('hidden');
+                display.classList.remove('hidden');
+            }
+        }
+
+        function selectPracticeStatus(status) {
+            editingPracticeStatus = status;
+            const btns = document.querySelectorAll('.prac-status-btn');
+            btns.forEach(btn => {
+                btn.className = 'prac-status-btn py-2 text-xs font-bold rounded-lg border transition-all active:scale-95';
+                const btnStatus = btn.id.replace('btn-prac-', '');
+                if (btnStatus === status) {
+                    if (status === 'off') btn.classList.add('bg-rose-500', 'text-white', 'border-rose-500', 'shadow-xs');
+                    if (status === 'out') btn.classList.add('bg-orange-500', 'text-white', 'border-orange-500', 'shadow-xs');
+                    if (status === 'in') btn.classList.add('bg-blue-500', 'text-white', 'border-blue-500', 'shadow-xs');
+                    if (status === 'meeting') btn.classList.add('bg-purple-500', 'text-white', 'border-purple-500', 'shadow-xs');
+                } else {
+                    btn.classList.add('bg-white', 'text-gray-500', 'border-gray-200');
+                }
+            });
+        }
+
+        async function savePracticeStatus() {
+            const memoInput = document.getElementById('practice-memo-input');
+            const memo = memoInput ? memoInput.value.trim() : '';
+            const todayStr = getLocalISODate(new Date());
+
+            const newPractice = {
+                date: todayStr,
+                status: editingPracticeStatus,
+                memo: memo
+            };
+
+            if (!currentUser || !db) {
+                appSettings.todayPractice = newPractice;
+                renderTodayPractice();
+                togglePracticeEdit();
+                showToast('未接続のためローカルにのみ反映しました');
+                return;
+            }
+
+            try {
+                const settingsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'team_portal');
+                await setDoc(settingsDocRef, {
+                    todayPractice: newPractice,
+                    updatedAt: Date.now(),
+                    updatedBy: currentUserId
+                }, { merge: true });
+                
+                appSettings.todayPractice = newPractice;
+                renderTodayPractice();
+                togglePracticeEdit();
+                showToast('今日の予定を更新しました！');
+            } catch (error) {
+                console.error('練習予定の保存エラー:', error);
+                showToast('予定の保存に失敗しました');
+            }
+        }
+
+        // ==========================================
+        // 連絡・掲示板の処理
+        // ==========================================
+        function toggleNoticeInput() {
+            const area = document.getElementById('notice-input-area');
+            const input = document.getElementById('notice-text-input');
+            if (!area) return;
+            
+            if (area.classList.contains('hidden')) {
+                requirePasswordAuth(() => {
+                    area.classList.remove('hidden');
+                    if (input) input.focus();
+                });
+            } else {
+                area.classList.add('hidden');
+                if (input) input.value = '';
+            }
+        }
+
+        async function saveNotice() {
+            const input = document.getElementById('notice-text-input');
+            const text = input ? input.value.trim() : '';
+            if (!text) {
+                showToast('連絡内容を入力してください');
+                return;
+            }
+            if (!currentUser || !db) {
+                showToast('未接続のため送信できません');
+                return;
+            }
+
+            const now = Date.now();
+            const noticeId = `notice_${now}_${Math.random().toString(36).slice(2, 7)}`;
+            const newNotice = {
+                id: noticeId,
+                text: text,
+                createdAt: now,
+                createdBy: currentUserId || 'anonymous'
+            };
+
+            try {
+                const noticeDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'notices', noticeId);
+                await setDoc(noticeDocRef, newNotice);
+                showToast('連絡を送信しました');
+                toggleNoticeInput();
+            } catch (error) {
+                console.error('連絡の保存エラー:', error);
+                showToast('送信に失敗しました');
+            }
+        }
+
+        async function deleteNotice(id) {
+            if (!currentUser || !db) {
+                showToast('未接続のため削除できません');
+                return;
+            }
+            try {
+                const noticeDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'notices', id);
+                await deleteDoc(noticeDocRef);
+                showToast('連絡を削除しました');
+            } catch (error) {
+                console.error('連絡の削除エラー:', error);
+                showToast('削除に失敗しました');
+            }
+        }
+
+        // 古い連絡をデータベースから自動的に削除する機能
+        async function cleanupOldNotices() {
+            if (!currentUser || !db) return;
+            const now = Date.now();
+            const ONE_WEEK_MS = 7 * 24 * 60 * 60 * 1000; // 1週間 = 7日 × 24時間 × 60分 × 60秒 × 1000ミリ秒
+            
+            // 1週間以上経過している連絡を抽出
+            const oldNotices = noticeRecords.filter(item => (now - (item.createdAt || 0)) > ONE_WEEK_MS);
+            
+            for (const notice of oldNotices) {
+                try {
+                    const noticeDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'notices', notice.id);
+                    await deleteDoc(noticeDocRef);
+                } catch (e) {
+                    console.error('古い連絡の自動削除に失敗しました:', e);
+                }
+            }
+        }
+
+        function formatNoticeTime(ms) {
+            const d = new Date(ms);
+            const m = d.getMonth() + 1;
+            const day = d.getDate();
+            const h = String(d.getHours()).padStart(2, '0');
+            const min = String(d.getMinutes()).padStart(2, '0');
+            return `${m}/${day} ${h}:${min}`;
+        }
+
+        function renderNoticeList() {
+            const container = document.getElementById('notice-list-container');
+            if (!container) return;
+
+            const now = Date.now();
+            const ONE_WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+            
+            // 表示時点でも、1週間以内のものだけを抽出して表示する
+            const validNotices = noticeRecords.filter(item => (now - (item.createdAt || 0)) <= ONE_WEEK_MS);
+
+            if (validNotices.length === 0) {
+                container.innerHTML = `<div class="text-center text-xs text-gray-400 py-4">現在、連絡事項はありません</div>`;
+                return;
+            }
+
+            // 新しい順に並び替え
+            const sorted = [...validNotices].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+            container.innerHTML = sorted.map(item => {
+                const isMine = item.createdBy === currentUserId;
+                const timeStr = item.createdAt ? formatNoticeTime(item.createdAt) : '';
+                return `
+                    <div class="bg-gray-50 rounded-xl p-3 border border-gray-100 flex gap-3 shadow-xs">
+                        <div class="w-7 h-7 rounded-full bg-orange-100 text-orange-500 flex items-center justify-center shrink-0">
+                            <i data-lucide="user" class="w-3.5 h-3.5"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                                <span class="text-[10px] font-bold text-gray-500">${timeStr}</span>
+                                ${isMine ? `
+                                <button type="button" onclick="deleteNotice('${escapeHTML(item.id)}')" class="text-gray-400 hover:text-rose-500 transition-colors p-0.5 active:scale-90" aria-label="削除">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                </button>
+                                ` : ''}
+                            </div>
+                            <p class="text-xs text-gray-700 whitespace-pre-wrap leading-relaxed break-words">${escapeHTML(item.text)}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            if (typeof lucide !== 'undefined') lucide.createIcons();
         }
 
         function handleBgColorInput(hex) {
@@ -1540,23 +2194,38 @@
 
             const settingsForm = document.getElementById('settings-form');
             if (settingsForm) {
-                settingsForm.addEventListener('submit', async function (e) {
+                settingsForm.addEventListener('submit', function (e) {
                     e.preventDefault();
 
-                    const scheduleUrl = document.getElementById('setting-url-schedule').value.trim();
-                    const tacticsUrl = document.getElementById('setting-url-tactics').value.trim();
+                    requirePasswordAuth(async () => {
+                        const scheduleUrl = document.getElementById('setting-url-schedule').value.trim();
+                        const tacticsUrl = document.getElementById('setting-url-tactics').value.trim();
+                        
+                        const passInputs = document.querySelectorAll('.pin-input-setting');
+                        let editPassword = '';
+                        passInputs.forEach(input => editPassword += input.value);
+                        
+                        if (editPassword.length !== 6) {
+                            showToast('パスワードは6桁の数字を入力してください');
+                            return;
+                        }
 
-                    const newUrls = {
-                        schedule: scheduleUrl,
-                        tactics: tacticsUrl
-                    };
+                        const updateData = {
+                            urls: {
+                                schedule: scheduleUrl,
+                                tactics: tacticsUrl
+                            },
+                            editPassword: editPassword
+                        };
 
-                    const success = await saveSharedSettingsToCloud(newUrls);
-                    if (success) {
-                        appSettings.urls = newUrls;
-                        applySettingsToUI();
-                        showToast('設定を保存しました');
-                    }
+                        const success = await saveSharedSettingsToCloud(updateData);
+                        if (success) {
+                            appSettings.urls = updateData.urls;
+                            appSettings.editPassword = updateData.editPassword;
+                            applySettingsToUI();
+                            showToast('設定を保存しました');
+                        }
+                    });
                 });
             }
         }
@@ -1578,6 +2247,15 @@
         window.deleteMatchRecord = deleteMatchRecord;
         window.addScoreEntry = addScoreEntry;
         window.removeScoreEntry = removeScoreEntry;
+        window.togglePracticeEdit = togglePracticeEdit;
+        window.selectPracticeStatus = selectPracticeStatus;
+        window.savePracticeStatus = savePracticeStatus;
+        window.toggleNoticeInput = toggleNoticeInput;
+        window.saveNotice = saveNotice;
+        window.deleteNotice = deleteNotice;
+        window.closePasswordModal = closePasswordModal;
+        window.submitPasswordModal = submitPasswordModal;
+        window.togglePasswordVisibility = togglePasswordVisibility;
 
         // アプリ起動処理
         function bootstrapApp() {
@@ -1585,8 +2263,12 @@
                 lucide.createIcons();
             }
 
+            setupPinInputs('modal-password-container', 'pin-input-modal');
+            setupPinInputs('setting-password-container', 'pin-input-setting');
+
             applyQuickDate('today', 0);
             applySettingsToUI();
+            renderTodayPractice();
             setupScoreLiveCalculation(0);
             setupFormHandlers();
             renderMatchList();
