@@ -217,11 +217,13 @@
 
                 <!-- 編集モード -->
                 <div id="practice-edit" class="hidden mt-3 space-y-3 pt-3 border-t border-gray-100">
-                    <div class="grid grid-cols-4 gap-1.5">
+                    <div class="grid grid-cols-3 gap-1.5">
                         <button type="button" onclick="selectPracticeStatus('off')" id="btn-prac-off" class="prac-status-btn py-2 text-xs font-bold rounded-lg border border-gray-200 text-gray-500 bg-white transition-all active:scale-95">OFF</button>
                         <button type="button" onclick="selectPracticeStatus('out')" id="btn-prac-out" class="prac-status-btn py-2 text-xs font-bold rounded-lg border border-gray-200 text-gray-500 bg-white transition-all active:scale-95">外練</button>
                         <button type="button" onclick="selectPracticeStatus('in')" id="btn-prac-in" class="prac-status-btn py-2 text-xs font-bold rounded-lg border border-gray-200 text-gray-500 bg-white transition-all active:scale-95">中練</button>
-                        <button type="button" onclick="selectPracticeStatus('meeting')" id="btn-prac-meeting" class="prac-status-btn py-2 text-[10px] sm:text-[11px] font-bold rounded-lg border border-gray-200 text-gray-500 bg-white transition-all active:scale-95 tracking-tighter">ミーティング</button>
+                        <button type="button" onclick="selectPracticeStatus('practice_match')" id="btn-prac-practice_match" class="prac-status-btn py-2 text-[11px] sm:text-xs font-bold rounded-lg border border-gray-200 text-gray-500 bg-white transition-all active:scale-95 tracking-tighter">練習試合</button>
+                        <button type="button" onclick="selectPracticeStatus('match')" id="btn-prac-match" class="prac-status-btn py-2 text-xs font-bold rounded-lg border border-gray-200 text-gray-500 bg-white transition-all active:scale-95">試合</button>
+                        <button type="button" onclick="selectPracticeStatus('meeting')" id="btn-prac-meeting" class="prac-status-btn py-2 text-[11px] sm:text-xs font-bold rounded-lg border border-gray-200 text-gray-500 bg-white transition-all active:scale-95 tracking-tighter">ミーティング</button>
                     </div>
                     <input type="text" id="practice-memo-input" placeholder="例: 16:00~ グラウンド集合" class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-xl text-sm font-medium text-gray-800 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-all">
                     <div class="flex justify-end gap-2 pt-1">
@@ -1443,6 +1445,12 @@
                 } else if (status === 'in') {
                     badge.textContent = '中練';
                     badge.classList.add('bg-blue-500');
+                } else if (status === 'practice_match') {
+                    badge.textContent = '練習試合';
+                    badge.classList.add('bg-emerald-500');
+                } else if (status === 'match') {
+                    badge.textContent = '試合';
+                    badge.classList.add('bg-red-600');
                 } else if (status === 'meeting') {
                     badge.textContent = 'ミーティング';
                     badge.classList.add('bg-purple-500');
@@ -1490,6 +1498,8 @@
                     if (status === 'off') btn.classList.add('bg-rose-500', 'text-white', 'border-rose-500', 'shadow-xs');
                     if (status === 'out') btn.classList.add('bg-orange-500', 'text-white', 'border-orange-500', 'shadow-xs');
                     if (status === 'in') btn.classList.add('bg-blue-500', 'text-white', 'border-blue-500', 'shadow-xs');
+                    if (status === 'practice_match') btn.classList.add('bg-emerald-500', 'text-white', 'border-emerald-500', 'shadow-xs');
+                    if (status === 'match') btn.classList.add('bg-red-600', 'text-white', 'border-red-600', 'shadow-xs');
                     if (status === 'meeting') btn.classList.add('bg-purple-500', 'text-white', 'border-purple-500', 'shadow-xs');
                 } else {
                     btn.classList.add('bg-white', 'text-gray-500', 'border-gray-200');
