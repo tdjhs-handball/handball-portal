@@ -1725,7 +1725,6 @@
             const sorted = [...validNotices].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 
             container.innerHTML = sorted.map(item => {
-                const isMine = item.createdBy === currentUserId;
                 const timeStr = item.createdAt ? formatNoticeTime(item.createdAt) : '';
                 return `
                     <div class="bg-gray-50 rounded-xl p-3 border border-gray-100 flex gap-3 shadow-xs">
@@ -1735,11 +1734,6 @@
                         <div class="flex-1 min-w-0">
                             <div class="flex items-center justify-between gap-2 mb-1">
                                 <span class="text-[10px] font-bold text-gray-500">${timeStr}</span>
-                                ${isMine ? `
-                                <button type="button" onclick="deleteNotice('${escapeHTML(item.id)}')" class="text-gray-400 hover:text-rose-500 transition-colors p-0.5 active:scale-90" aria-label="削除">
-                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                                </button>
-                                ` : ''}
                             </div>
                             <p class="text-xs text-gray-700 whitespace-pre-wrap leading-relaxed break-words">${escapeHTML(item.text)}</p>
                         </div>
