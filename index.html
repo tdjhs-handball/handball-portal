@@ -1125,42 +1125,6 @@
         let isEditAuthenticated = false;
         let pendingAuthCallback = null;
 
-        function checkInitialName() {
-            if (!appSettings.displayName) {
-                const modal = document.getElementById('name-modal');
-                if (modal) {
-                    modal.classList.remove('hidden');
-                    requestAnimationFrame(() => {
-                        modal.classList.remove('opacity-0');
-                        modal.firstElementChild.classList.remove('scale-95');
-                    });
-                }
-            }
-        }
-
-        function submitNameModal() {
-            const input = document.getElementById('modal-name-input');
-            const name = input ? input.value.trim() : '';
-            if (!name) {
-                showToast('名前を入力してください');
-                return;
-            }
-            appSettings.displayName = name;
-            localStorage.setItem('handball_portal_username', name);
-            savePrivateSettingsToCloud({ displayName: name });
-            applySettingsToUI();
-
-            const modal = document.getElementById('name-modal');
-            if (modal) {
-                modal.classList.add('opacity-0');
-                modal.firstElementChild.classList.add('scale-95');
-                setTimeout(() => {
-                    modal.classList.add('hidden');
-                }, 200);
-            }
-            showToast('名前を登録しました！');
-        }
-
         function checkLockoutStatus() {
             const errMsg = document.getElementById('password-error-msg');
             const inputs = document.querySelectorAll('.pin-input-modal');
@@ -2494,7 +2458,6 @@
         window.saveNotice = saveNotice;
         window.deleteNotice = deleteNotice;
         window.confirmDeleteNotice = confirmDeleteNotice;
-        window.submitNameModal = submitNameModal;
         window.closePasswordModal = closePasswordModal;
         window.submitPasswordModal = submitPasswordModal;
         window.togglePasswordVisibility = togglePasswordVisibility;
@@ -2512,7 +2475,6 @@
             setupPinInputs('setting-current-password-container', 'pin-input-setting-current');
             setupPinInputs('setting-new-password-container', 'pin-input-setting-new');
 
-            checkInitialName();
             applyQuickDate('today', 0);
             applySettingsToUI();
             renderTodayPractice();
