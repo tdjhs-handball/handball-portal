@@ -124,7 +124,7 @@
             </div>
             
             <!-- 通知ベルアイコン（未読バッジ付き） -->
-            <button type="button" onclick="openScoreView()" class="relative text-gray-300 hover:text-orange-500 transition-colors p-2 rounded-full active:scale-95" aria-label="お知らせを見る">
+            <button type="button" onclick="clickBellIcon()" class="relative text-gray-300 hover:text-orange-500 transition-colors p-2 rounded-full active:scale-95" aria-label="お知らせを見る">
                 <i data-lucide="bell" class="w-5 h-5"></i>
                 <span id="unread-badge" class="hidden absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-red-500 border-2 border-navy-900 shadow-sm"></span>
             </button>
@@ -137,7 +137,7 @@
     </header>
 
     <!-- 新着通知バー（新しいスコアが登録されたらスッと降りてきます） -->
-    <div id="notification-bar" class="hidden -translate-y-full opacity-0 fixed top-[72px] left-0 right-0 z-30 bg-orange-50 border-b border-orange-200 px-4 py-2.5 shadow-md transition-all duration-300 max-w-2xl mx-auto cursor-pointer flex items-center justify-between" onclick="openScoreView()">
+    <div id="notification-bar" class="hidden -translate-y-full opacity-0 fixed top-[72px] left-0 right-0 z-30 bg-orange-50 border-b border-orange-200 px-4 py-2.5 shadow-md transition-all duration-300 max-w-2xl mx-auto cursor-pointer flex items-center justify-between" onclick="handleNotificationClick()">
         <div class="flex items-center gap-2.5 overflow-hidden w-full">
             <div class="w-6 h-6 rounded-full bg-orange-500 text-white flex items-center justify-center shrink-0 shadow-sm animate-pulse">
                 <i data-lucide="bell-ring" class="w-3.5 h-3.5"></i>
@@ -443,7 +443,7 @@
 
                 <button type="submit" id="submit-score-btn" class="w-full py-3.5 bg-orange-500 hover:bg-orange-600 text-white font-bold text-sm rounded-xl shadow-md shadow-orange-500/20 flex items-center justify-center gap-2 transition-all active:scale-98">
                     <i data-lucide="save" class="w-4 h-4"></i>
-                    まとめて登録する
+                    登録する
                 </button>
             </form>
 
@@ -748,6 +748,8 @@
 
         // 最後に「試合スコア」画面を開いた時刻（未読ベル判定用）
         let lastSeenMatchTime = 0;
+        let lastSeenNoticeTime = 0;
+        let currentNotificationType = 'score'; // 'score' or 'notice'
 
         // ==========================================
         // Firebase 初期化とデータ購読 (initCloudSync)
@@ -856,8 +858,11 @@
                         }
                         if (typeof data.lastSeenMatchTime === 'number') {
                             lastSeenMatchTime = data.lastSeenMatchTime;
-                            updateUnreadBadge();
                         }
+                        if (typeof data.lastSeenNoticeTime === 'number') {
+                            lastSeenNoticeTime = data.lastSeenNoticeTime;
+                        }
+                        updateUnreadBadge();
                     }
                 }
             }, (error) => {
@@ -875,7 +880,7 @@
                 if (!isInitialMatchLoad) {
                     snapshot.docChanges().forEach((change) => {
                         if (change.type === 'added') {
-                            showNotificationBar('試合結果が追加されました！');
+                            showNotificationBar('スコアが更新されました', 'score');
                         }
                     });
                 }
@@ -903,13 +908,15 @@
                 if (!isInitialNoticeLoad) {
                     snapshot.docChanges().forEach((change) => {
                         if (change.type === 'added') {
-                            showNotificationBar('新しい連絡が追加されました！');
+                            const unreadCount = records.filter(item => (item.createdAt || 0) > lastSeenNoticeTime).length;
+                            showNotificationBar(`連絡板に${unreadCount}件の更新`, 'notice');
                         }
                     });
                 }
 
                 noticeRecords = records;
                 renderNoticeList();
+                updateUnreadBadge();
                 cleanupOldNotices(); // 古い連絡の自動削除処理を実行
                 isInitialNoticeLoad = false;
             }, (error) => {
@@ -920,8 +927,10 @@
         function updateUnreadBadge() {
             const badge = document.getElementById('unread-badge');
             if (!badge) return;
-            const latestMatchCreatedAt = matchRecords.length > 0 ? (matchRecords[0].createdAt || 0) : 0;
-            if (latestMatchCreatedAt > lastSeenMatchTime) {
+            const unreadMatchCount = matchRecords.filter(item => (item.createdAt || 0) > lastSeenMatchTime).length;
+            const unreadNoticeCount = noticeRecords.filter(item => (item.createdAt || 0) > lastSeenNoticeTime).length;
+            
+            if (unreadMatchCount > 0 || unreadNoticeCount > 0) {
                 badge.classList.remove('hidden');
             } else {
                 badge.classList.add('hidden');
@@ -1249,10 +1258,12 @@
             }, 3000);
         }
 
-        function showNotificationBar(message) {
+        function showNotificationBar(message, type = 'score') {
             const bar = document.getElementById('notification-bar');
             const textEl = document.getElementById('notification-text');
             if (!bar) return;
+
+            currentNotificationType = type;
 
             if (textEl && message) {
                 textEl.textContent = message;
@@ -1286,6 +1297,39 @@
             setTimeout(() => {
                 bar.classList.add('hidden');
             }, 300);
+        }
+
+        function handleNotificationClick() {
+            closeNotificationBar();
+            if (currentNotificationType === 'score') {
+                openScoreView();
+            } else {
+                switchTab('home');
+                lastSeenNoticeTime = Date.now();
+                savePrivateSettingsToCloud({ lastSeenNoticeTime });
+                updateUnreadBadge();
+                setTimeout(() => {
+                    const noticeSection = document.getElementById('notice-list-container');
+                    if (noticeSection) {
+                        noticeSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                }, 300);
+            }
+        }
+
+        function clickBellIcon() {
+            const unreadMatchCount = matchRecords.filter(item => (item.createdAt || 0) > lastSeenMatchTime).length;
+            const unreadNoticeCount = noticeRecords.filter(item => (item.createdAt || 0) > lastSeenNoticeTime).length;
+
+            if (unreadNoticeCount > 0 && unreadMatchCount > 0) {
+                showNotificationBar(`連絡板に${unreadNoticeCount}件の更新、スコアも更新されています`, 'notice');
+            } else if (unreadNoticeCount > 0) {
+                showNotificationBar(`連絡板に${unreadNoticeCount}件の更新`, 'notice');
+            } else if (unreadMatchCount > 0) {
+                showNotificationBar(`スコアが更新されました`, 'score');
+            } else {
+                showToast('新しいお知らせはありません');
+            }
         }
 
         function copyUserId() {
@@ -1756,6 +1800,9 @@
                     navHome.classList.remove('text-gray-400');
                     navHome.classList.add('text-orange-500');
                 }
+                lastSeenNoticeTime = Date.now();
+                savePrivateSettingsToCloud({ lastSeenNoticeTime });
+                updateUnreadBadge();
             } else if (tabName === 'score') {
                 if (scoreView) scoreView.classList.remove('hidden');
             } else if (tabName === 'settings') {
@@ -2307,6 +2354,8 @@
         window.closePasswordModal = closePasswordModal;
         window.submitPasswordModal = submitPasswordModal;
         window.togglePasswordVisibility = togglePasswordVisibility;
+        window.handleNotificationClick = handleNotificationClick;
+        window.clickBellIcon = clickBellIcon;
 
         // アプリ起動処理
         function bootstrapApp() {
