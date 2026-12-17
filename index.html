@@ -1697,6 +1697,12 @@
             }
         }
 
+        function confirmDeleteNotice(id) {
+            requirePasswordAuth(() => {
+                deleteNotice(id);
+            });
+        }
+
         function formatNoticeTime(ms) {
             const d = new Date(ms);
             const m = d.getMonth() + 1;
@@ -1727,16 +1733,19 @@
             container.innerHTML = sorted.map(item => {
                 const timeStr = item.createdAt ? formatNoticeTime(item.createdAt) : '';
                 return `
-                    <div class="bg-gray-50 rounded-xl p-3 border border-gray-100 flex gap-3 shadow-xs">
+                    <div class="bg-gray-50 rounded-xl p-3 border border-gray-100 flex gap-3 shadow-xs relative group">
                         <div class="w-7 h-7 rounded-full bg-orange-100 text-orange-500 flex items-center justify-center shrink-0">
                             <i data-lucide="user" class="w-3.5 h-3.5"></i>
                         </div>
-                        <div class="flex-1 min-w-0">
+                        <div class="flex-1 min-w-0 pr-6">
                             <div class="flex items-center justify-between gap-2 mb-1">
                                 <span class="text-[10px] font-bold text-gray-500">${timeStr}</span>
                             </div>
                             <p class="text-xs text-gray-700 whitespace-pre-wrap leading-relaxed break-words">${escapeHTML(item.text)}</p>
                         </div>
+                        <button type="button" onclick="confirmDeleteNotice('${escapeHTML(item.id)}')" class="absolute top-2 right-2 text-gray-300 hover:text-rose-500 p-1.5 transition-colors active:scale-95" aria-label="連絡を削除">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
                     </div>
                 `;
             }).join('');
@@ -2345,6 +2354,7 @@
         window.toggleNoticeInput = toggleNoticeInput;
         window.saveNotice = saveNotice;
         window.deleteNotice = deleteNotice;
+        window.confirmDeleteNotice = confirmDeleteNotice;
         window.closePasswordModal = closePasswordModal;
         window.submitPasswordModal = submitPasswordModal;
         window.togglePasswordVisibility = togglePasswordVisibility;
