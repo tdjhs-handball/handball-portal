@@ -76,6 +76,27 @@
         </div>
     </div>
 
+    <!-- 初回名前入力モーダル -->
+    <div id="name-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-black/50 backdrop-blur-sm transition-opacity opacity-0">
+        <div class="bg-white w-11/12 max-w-sm rounded-2xl shadow-xl border border-gray-100 p-6 transform scale-95 transition-transform duration-200">
+            <div class="text-center mb-4">
+                <div class="w-12 h-12 bg-orange-100 text-orange-500 rounded-full flex items-center justify-center mx-auto mb-3">
+                    <i data-lucide="user" class="w-6 h-6"></i>
+                </div>
+                <h3 class="text-lg font-black text-navy-900 mb-1">あなたの名前を教えてください</h3>
+                <p class="text-xs text-gray-500 leading-relaxed">
+                    チーム連絡板で誰が投稿したかわかるように、あなたの表示名を登録してください。
+                </p>
+            </div>
+            <div class="mb-4">
+                <input type="text" id="initial-name-input" placeholder="例：山田 太郎" class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-bold text-gray-800 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white transition-all text-center">
+            </div>
+            <button type="button" onclick="submitInitialName()" class="w-full py-3 text-sm font-bold text-white bg-orange-500 rounded-xl shadow-md shadow-orange-500/20 hover:bg-orange-600 active:scale-95 transition-all">
+                登録して始める
+            </button>
+        </div>
+    </div>
+
     <!-- パスワード認証モーダル -->
     <div id="password-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-black/50 backdrop-blur-sm transition-opacity opacity-0">
         <div class="bg-white w-11/12 max-w-sm rounded-2xl shadow-xl border border-gray-100 p-5 transform scale-95 transition-transform duration-200">
@@ -495,6 +516,20 @@
             </div>
             
             <form id="settings-form" class="space-y-4">
+                <!-- プロフィール設定 -->
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 space-y-4">
+                    <div class="flex items-center justify-between border-b border-gray-100 pb-2">
+                        <h3 class="text-sm font-bold text-navy-900 flex items-center gap-1.5">
+                            <i data-lucide="user" class="w-4 h-4 text-orange-500"></i>
+                            あなたの表示名
+                        </h3>
+                    </div>
+                    <div>
+                        <label for="setting-display-name" class="block text-xs font-bold text-gray-600 mb-1">チーム連絡板に表示される名前</label>
+                        <input type="text" id="setting-display-name" placeholder="名前を入力" class="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-bold text-gray-800 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                    </div>
+                </div>
+
                 <!-- 背景色カスタマイズ設定 -->
                 <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 space-y-4">
                     <div class="flex items-center justify-between border-b border-gray-100 pb-2">
@@ -733,6 +768,7 @@
         };
 
         let appSettings = JSON.parse(JSON.stringify(defaultSettings));
+        let savedDisplayName = localStorage.getItem('portal_display_name') || '';
         let matchRecords = [];
         let noticeRecords = [];
         let matchSortOrder = 'createdAt-desc';
@@ -750,6 +786,52 @@
         let lastSeenMatchTime = 0;
         let lastSeenNoticeTime = 0;
         let currentNotificationType = 'score'; // 'score' or 'notice'
+
+        // 名前登録モーダルの管理
+        function checkAndShowNameModal() {
+            if (!savedDisplayName) {
+                const modal = document.getElementById('name-modal');
+                if (modal) {
+                    modal.classList.remove('hidden');
+                    requestAnimationFrame(() => {
+                        modal.classList.remove('opacity-0');
+                        modal.firstElementChild.classList.remove('scale-95');
+                        setTimeout(() => document.getElementById('initial-name-input').focus(), 100);
+                    });
+                }
+            }
+        }
+
+        function submitInitialName() {
+            const input = document.getElementById('initial-name-input');
+            const name = input ? input.value.trim() : '';
+            if (!name) {
+                showToast('名前を入力してください');
+                return;
+            }
+            
+            saveDisplayName(name);
+            
+            const modal = document.getElementById('name-modal');
+            if (modal) {
+                modal.classList.add('opacity-0');
+                modal.firstElementChild.classList.add('scale-95');
+                setTimeout(() => {
+                    modal.classList.add('hidden');
+                }, 200);
+            }
+            showToast('名前を登録しました！');
+        }
+
+        function saveDisplayName(name) {
+            savedDisplayName = name;
+            localStorage.setItem('portal_display_name', name);
+            
+            const settingInput = document.getElementById('setting-display-name');
+            if (settingInput) settingInput.value = name;
+            
+            savePrivateSettingsToCloud({ displayName: name });
+        }
 
         // ==========================================
         // Firebase 初期化とデータ購読 (initCloudSync)
@@ -855,6 +937,12 @@
                         if (data.bgColor) {
                             appSettings.bgColor = data.bgColor;
                             applySettingsToUI();
+                        }
+                        if (data.displayName) {
+                            savedDisplayName = data.displayName;
+                            localStorage.setItem('portal_display_name', data.displayName);
+                            const settingInput = document.getElementById('setting-display-name');
+                            if (settingInput) settingInput.value = data.displayName;
                         }
                         if (typeof data.lastSeenMatchTime === 'number') {
                             lastSeenMatchTime = data.lastSeenMatchTime;
@@ -1036,6 +1124,42 @@
         
         let isEditAuthenticated = false;
         let pendingAuthCallback = null;
+
+        function checkInitialName() {
+            if (!appSettings.displayName) {
+                const modal = document.getElementById('name-modal');
+                if (modal) {
+                    modal.classList.remove('hidden');
+                    requestAnimationFrame(() => {
+                        modal.classList.remove('opacity-0');
+                        modal.firstElementChild.classList.remove('scale-95');
+                    });
+                }
+            }
+        }
+
+        function submitNameModal() {
+            const input = document.getElementById('modal-name-input');
+            const name = input ? input.value.trim() : '';
+            if (!name) {
+                showToast('名前を入力してください');
+                return;
+            }
+            appSettings.displayName = name;
+            localStorage.setItem('handball_portal_username', name);
+            savePrivateSettingsToCloud({ displayName: name });
+            applySettingsToUI();
+
+            const modal = document.getElementById('name-modal');
+            if (modal) {
+                modal.classList.add('opacity-0');
+                modal.firstElementChild.classList.add('scale-95');
+                setTimeout(() => {
+                    modal.classList.add('hidden');
+                }, 200);
+            }
+            showToast('名前を登録しました！');
+        }
 
         function checkLockoutStatus() {
             const errMsg = document.getElementById('password-error-msg');
@@ -1448,9 +1572,11 @@
 
             const schedInput = document.getElementById('setting-url-schedule');
             const tacticsInput = document.getElementById('setting-url-tactics');
+            const nameInput = document.getElementById('setting-display-name');
             
             if (schedInput) schedInput.value = appSettings.urls.schedule || '';
             if (tacticsInput) tacticsInput.value = appSettings.urls.tactics || '';
+            if (nameInput) nameInput.value = appSettings.displayName || '';
             
             // パスワード入力欄はセキュリティと使いやすさのため空にしておく
             const currentPassInputs = document.querySelectorAll('.pin-input-setting-current');
@@ -1465,6 +1591,11 @@
             }
             if (badgeTactics) {
                 badgeTactics.classList.toggle('hidden', !appSettings.urls.tactics);
+            }
+            
+            const settingInput = document.getElementById('setting-display-name');
+            if (settingInput && savedDisplayName) {
+                settingInput.value = savedDisplayName;
             }
         }
 
@@ -1648,6 +1779,7 @@
             const newNotice = {
                 id: noticeId,
                 text: text,
+                authorName: savedDisplayName || 'チームメンバー',
                 createdAt: now,
                 createdBy: currentUserId || 'anonymous'
             };
@@ -1732,6 +1864,7 @@
 
             container.innerHTML = sorted.map(item => {
                 const timeStr = item.createdAt ? formatNoticeTime(item.createdAt) : '';
+                const authorName = item.authorName || 'チームメンバー';
                 return `
                     <div class="bg-gray-50 rounded-xl p-3 border border-gray-100 flex gap-3 shadow-xs relative group">
                         <div class="w-7 h-7 rounded-full bg-orange-100 text-orange-500 flex items-center justify-center shrink-0">
@@ -1739,6 +1872,7 @@
                         </div>
                         <div class="flex-1 min-w-0 pr-6">
                             <div class="flex items-center justify-between gap-2 mb-1">
+                                <span class="text-[11px] font-black text-navy-900">${escapeHTML(authorName)}</span>
                                 <span class="text-[10px] font-bold text-gray-500">${timeStr}</span>
                             </div>
                             <p class="text-xs text-gray-700 whitespace-pre-wrap leading-relaxed break-words">${escapeHTML(item.text)}</p>
@@ -2282,6 +2416,7 @@
                     e.preventDefault();
 
                     requirePasswordAuth(async () => {
+                        const newDisplayName = document.getElementById('setting-display-name').value.trim();
                         const scheduleUrl = document.getElementById('setting-url-schedule').value.trim();
                         const tacticsUrl = document.getElementById('setting-url-tactics').value.trim();
                         
@@ -2314,6 +2449,10 @@
                             },
                             editPassword: passwordToSave
                         };
+
+                        if (newDisplayName && newDisplayName !== savedDisplayName) {
+                            saveDisplayName(newDisplayName);
+                        }
 
                         const success = await saveSharedSettingsToCloud(updateData);
                         if (success) {
@@ -2355,11 +2494,13 @@
         window.saveNotice = saveNotice;
         window.deleteNotice = deleteNotice;
         window.confirmDeleteNotice = confirmDeleteNotice;
+        window.submitNameModal = submitNameModal;
         window.closePasswordModal = closePasswordModal;
         window.submitPasswordModal = submitPasswordModal;
         window.togglePasswordVisibility = togglePasswordVisibility;
         window.handleNotificationClick = handleNotificationClick;
         window.clickBellIcon = clickBellIcon;
+        window.submitInitialName = submitInitialName;
 
         // アプリ起動処理
         function bootstrapApp() {
@@ -2371,6 +2512,7 @@
             setupPinInputs('setting-current-password-container', 'pin-input-setting-current');
             setupPinInputs('setting-new-password-container', 'pin-input-setting-new');
 
+            checkInitialName();
             applyQuickDate('today', 0);
             applySettingsToUI();
             renderTodayPractice();
@@ -2378,6 +2520,11 @@
             setupFormHandlers();
             renderMatchList();
             initCloudSync();
+            
+            // 初回名前入力チェック
+            setTimeout(() => {
+                checkAndShowNameModal();
+            }, 500);
         }
 
         if (document.readyState === 'loading') {
