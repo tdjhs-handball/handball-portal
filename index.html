@@ -691,6 +691,94 @@
             </form>
         </div>
 
+        <!-- 4. 情報画面 (Info View) -->
+        <div id="info-view" class="hidden space-y-6 pb-6 animate-fade-in">
+            <!-- ナビゲーションヘッダー -->
+            <div class="flex items-center justify-between sticky top-[72px] z-30 bg-gray-50/95 backdrop-blur-sm py-3 -mx-4 px-4 shadow-sm border-b border-gray-200/50 transition-colors">
+                <h2 class="text-base font-bold text-navy-900 bg-adaptive-text transition-colors">インフォメーション</h2>
+            </div>
+
+            <!-- ハンドボール 放送・配信情報 -->
+            <section class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 space-y-4">
+                <h3 class="text-sm font-bold text-navy-900 border-b border-gray-100 pb-2 flex items-center gap-2">
+                    <i data-lucide="tv" class="w-4 h-4 text-orange-500"></i>
+                    試合放送・ネット配信予定
+                </h3>
+                <div class="space-y-3">
+                    <!-- ネット配信情報 -->
+                    <div class="bg-gray-50 rounded-xl p-3 border border-gray-200/80">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-[10px] font-bold text-white bg-blue-600 px-2 py-0.5 rounded">ネット配信</span>
+                            <span class="text-[10px] font-bold text-gray-500">随時更新</span>
+                        </div>
+                        <p class="text-xs font-bold text-navy-900 mb-1">リーグH（旧JHL）全試合配信</p>
+                        <p class="text-[11px] text-gray-600 leading-relaxed">
+                            動画配信サイト「Handball+Net（ハンドボールプラネット）」にて、国内トップリーグの男女全試合がライブ＆見逃し配信されています。プロのプレーを見て学ぼう！
+                        </p>
+                    </div>
+                    <!-- TV放送情報 -->
+                    <div class="bg-gray-50 rounded-xl p-3 border border-gray-200/80">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-[10px] font-bold text-white bg-red-500 px-2 py-0.5 rounded">TV放送</span>
+                            <span class="text-[10px] font-bold text-gray-500">不定期</span>
+                        </div>
+                        <p class="text-xs font-bold text-navy-900 mb-1">日本代表戦・主要大会</p>
+                        <p class="text-[11px] text-gray-600 leading-relaxed">
+                            現在、地上波・BSでの直近の放送予定はありません。世界選手権などの大きな大会が近づくと、スポーツチャンネルやCS放送で中継されることがあります。
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ハンドボール お役立ちリンク -->
+            <section class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 space-y-4">
+                <h3 class="text-sm font-bold text-navy-900 border-b border-gray-100 pb-2 flex items-center gap-2">
+                    <i data-lucide="link" class="w-4 h-4 text-orange-500"></i>
+                    お役立ちリンク集
+                </h3>
+                <div class="grid grid-cols-1 gap-2">
+                    <a href="https://handball.or.jp/" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-3 bg-gray-50 hover:bg-orange-50 border border-gray-200 hover:border-orange-200 rounded-xl transition-colors active:scale-95 group">
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 rounded-full bg-white flex items-center justify-center shadow-xs text-navy-700 group-hover:text-orange-500 transition-colors">
+                                <i data-lucide="globe" class="w-4 h-4"></i>
+                            </div>
+                            <span class="text-xs font-bold text-gray-700 group-hover:text-orange-700 transition-colors">日本ハンドボール協会 (JHA)</span>
+                        </div>
+                        <i data-lucide="external-link" class="w-3.5 h-3.5 text-gray-400 group-hover:text-orange-400"></i>
+                    </a>
+                    <a href="https://leagueh.jp/" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-3 bg-gray-50 hover:bg-orange-50 border border-gray-200 hover:border-orange-200 rounded-xl transition-colors active:scale-95 group">
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 rounded-full bg-white flex items-center justify-center shadow-xs text-navy-700 group-hover:text-orange-500 transition-colors">
+                                <i data-lucide="medal" class="w-4 h-4"></i>
+                            </div>
+                            <span class="text-xs font-bold text-gray-700 group-hover:text-orange-700 transition-colors">リーグH 公式サイト</span>
+                        </div>
+                        <i data-lucide="external-link" class="w-3.5 h-3.5 text-gray-400 group-hover:text-orange-400"></i>
+                    </a>
+                    <a href="https://saitama-handball.jp/" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-3 bg-gray-50 hover:bg-orange-50 border border-gray-200 hover:border-orange-200 rounded-xl transition-colors active:scale-95 group">
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 rounded-full bg-white flex items-center justify-center shadow-xs text-navy-700 group-hover:text-orange-500 transition-colors">
+                                <i data-lucide="map-pin" class="w-4 h-4"></i>
+                            </div>
+                            <span class="text-xs font-bold text-gray-700 group-hover:text-orange-700 transition-colors">埼玉県ハンドボール協会</span>
+                        </div>
+                        <i data-lucide="external-link" class="w-3.5 h-3.5 text-gray-400 group-hover:text-orange-400"></i>
+                    </a>
+                </div>
+            </section>
+            
+            <!-- アプリについての説明 -->
+            <section class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 space-y-4">
+                <h3 class="text-sm font-bold text-navy-900 border-b border-gray-100 pb-2 flex items-center gap-2">
+                    <i data-lucide="info" class="w-4 h-4 text-orange-500"></i>
+                    このポータルについて
+                </h3>
+                <p class="text-xs text-gray-600 leading-relaxed">
+                    このポータルは、チームのための専用アプリです。試合結果の記録、日々の練習予定の共有、チーム内の連絡などに活用してください。
+                </p>
+            </section>
+        </div>
+
     </main>
 
     <!-- ボトムナビゲーション -->
@@ -699,6 +787,10 @@
             <button type="button" onclick="switchTab('home')" class="flex flex-col items-center justify-center w-full h-full text-orange-500 active:scale-95 transition-transform" id="nav-home">
                 <i data-lucide="home" class="w-6 h-6 mb-1"></i>
                 <span class="text-[10px] font-bold">ホーム</span>
+            </button>
+            <button type="button" onclick="switchTab('info')" class="flex flex-col items-center justify-center w-full h-full text-gray-400 hover:text-gray-600 active:scale-95 transition-transform" id="nav-info">
+                <i data-lucide="info" class="w-6 h-6 mb-1"></i>
+                <span class="text-[10px] font-bold">情報</span>
             </button>
             <button type="button" onclick="switchTab('settings')" class="flex flex-col items-center justify-center w-full h-full text-gray-400 hover:text-gray-600 active:scale-95 transition-transform" id="nav-settings">
                 <i data-lucide="settings" class="w-6 h-6 mb-1"></i>
@@ -1879,12 +1971,16 @@
             const homeView = document.getElementById('home-view');
             const scoreView = document.getElementById('score-view');
             const settingsView = document.getElementById('settings-view');
+            const infoView = document.getElementById('info-view');
+            
             const navHome = document.getElementById('nav-home');
             const navSettings = document.getElementById('nav-settings');
+            const navInfo = document.getElementById('nav-info');
 
             if (homeView) homeView.classList.add('hidden');
             if (scoreView) scoreView.classList.add('hidden');
             if (settingsView) settingsView.classList.add('hidden');
+            if (infoView) infoView.classList.add('hidden');
 
             if (navHome) {
                 navHome.classList.remove('text-orange-500');
@@ -1893,6 +1989,10 @@
             if (navSettings) {
                 navSettings.classList.remove('text-orange-500');
                 navSettings.classList.add('text-gray-400');
+            }
+            if (navInfo) {
+                navInfo.classList.remove('text-orange-500');
+                navInfo.classList.add('text-gray-400');
             }
 
             if (tabName === 'home') {
@@ -1911,6 +2011,12 @@
                 if (navSettings) {
                     navSettings.classList.remove('text-gray-400');
                     navSettings.classList.add('text-orange-500');
+                }
+            } else if (tabName === 'info') {
+                if (infoView) infoView.classList.remove('hidden');
+                if (navInfo) {
+                    navInfo.classList.remove('text-gray-400');
+                    navInfo.classList.add('text-orange-500');
                 }
             }
 
